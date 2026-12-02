@@ -1,0 +1,63 @@
+name: Organize TGParty sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Unpack without deleting source archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assembled/mobile assembled/server
+          unzip -q -n TGParty-flutter-app.zip -d assembled/mobile
+          unzip -q -n TGParty-server.zip -d assembled/server
+          test -f assembled/mobile/pubspec.yaml
+          test -f assembled/mobile/lib/src/app_modules.dart
+          test -f assembled/server/artisan
+          test -f assembled/server/composer.json
+      - name: Verify app-to-server wiring and write report
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_ENDPOINTS=assembled/mobile/lib/src/core/constants/end_points.dart
+          API_ROUTES=assembled/server/routes/api.php
+          CORS_CONFIG=assembled/server/config/cors.php
+          MODULES=assembled/mobile/lib/src/app_modules.dart
+          grep -q "String.fromEnvironment('API_BASE_URL'" "$APP_ENDPOINTS"
+          grep -q "Route::prefix(config('app.api_prefix'))" "$API_ROUTES"
+          grep -q "CORS_ALLOWED_ORIGINS" "$CORS_CONFIG"
+          grep -q "final List<FeatureModule> appModules" "$MODULES"
+          cat > assembled/INTEGRATION_CHECK.md <<'EOF'
+          # TGParty source layout and integration check
+
+          - Flutter application: `assembled/mobile/`
+          - Laravel API server: `assembled/server/`
+          - Original ZIP archives remain unchanged at the repository root.
+          - App routing is assembled through `lib/src/app_modules.dart` and the existing feature modules.
+          - The app builds its API URL from `API_BASE_URL` and appends `/api` in `lib/src/core/constants/end_points.dart`.
+          - Laravel API routes are in `routes/api.php`; browser origins are controlled by `CORS_ALLOWED_ORIGINS` in `config/cors.php`.
+
+          ## Important: deployment URL still required
+
+          The app archive intentionally has no production API host. The server host must be deployed first, then supplied at Android build time as `--dart-define=API_BASE_URL=https://YOUR-SERVER-HOST` (without `/api`, because the app appends it). Configure the same app origin in the server's `CORS_ALLOWED_ORIGINS`. Until those real host values are supplied, this verifies source-level wiring only, not a live network connection.
+
+          This workflow only unpacks and checks sources; it does not build an APK.
+          EOF
+      - name: Commit organized sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f assembled/mobile assembled/server assembled/INTEGRATION_CHECK.md
+          if git diff --cached --quiet; then
+            echo "No new files to commit; extraction is already present."
+            exit 0
+          fi
+          git commit -m "Organize TGParty app and server sources"
+          git push
