@@ -1,0 +1,10 @@
+{
+  "name": "TGParty",
+  "short_name": "TGParty",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a0614",
+  "theme_color": "#0a0614",
+  "description": "TGParty - تواصل واستمتع بالغرف والمجتمعات",
+  "orientation": "portrait-primary"
+}
