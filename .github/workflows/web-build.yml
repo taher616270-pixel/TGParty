@@ -68,7 +68,7 @@ jobs:
             else
               printf 'Build log was not created; setup or an earlier step may have failed.\n'
             fi
-          } > "$GITHUB_WORKSPACE/web-build-log.txt"
+          } > "$RUNNER_TEMP/web-build-log.txt"
 
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
@@ -82,7 +82,7 @@ jobs:
             git rm -rf . >/dev/null 2>&1 || true
           fi
 
-          cp "$GITHUB_WORKSPACE/web-build-log.txt" ./web-build-log.txt
+          cp "$RUNNER_TEMP/web-build-log.txt" ./web-build-log.txt
           git add web-build-log.txt
           git commit -m "Record Flutter Web build log for $GITHUB_SHA"
           git push origin HEAD:web-build-logs
