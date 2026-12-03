@@ -107,6 +107,7 @@ ENV LOG_LEVEL=error
 # request-reset listeners for as long as the copy stayed behind. Anything the image must pin is an ENV instruction; DockerfilesDoNotOverwriteConfigTest
 # fails a COPY into /app/config.
 
-EXPOSE 8000
+ENV PORT=3000
+EXPOSE 3000
 
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
