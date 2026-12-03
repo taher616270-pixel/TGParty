@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: tgparty-web-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-web:
     runs-on: ubuntu-latest
@@ -41,8 +45,20 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Download matching Drift web runtime
+        working-directory: assembled/mobile
+        shell: bash
+        run: |
+          release_json="$(curl -fsSL https://api.github.com/repos/simolus3/drift/releases/tags/drift-2.35.4)"
+          wasm_url="$(jq -r '.assets[] | select(.name == "sqlite3.wasm") | .browser_download_url' <<< "$release_json")"
+          worker_url="$(jq -r '.assets[] | select(.name == "drift_worker.js") | .browser_download_url' <<< "$release_json")"
+          test -n "$wasm_url" && test -n "$worker_url"
+          mkdir -p web
+          curl -fL "$wasm_url" -o web/sqlite3.wasm
+          curl -fL "$worker_url" -o web/drift_worker.js
+
       - name: Build web release
-        run: flutter build web --release --dart-define=API_BASE_URL=https://tgparty.ethiodeploy.app
+        run: flutter build web --release --no-wasm-dry-run --dart-define=API_BASE_URL=https://tgparty.ethiodeploy.app
 
       - name: Upload web build
         uses: actions/upload-artifact@v4
