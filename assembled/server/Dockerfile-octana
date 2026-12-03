@@ -45,7 +45,8 @@ COPY app/Features/FeaturePackages.php /app/app/Features/FeaturePackages.php
 # Add only missing feature packages to the lock before install; do not upgrade unrelated dependencies.
 RUN php tools/feature-packages.php --update /app
 # No --ignore-platform-reqs: the lock is resolved against the pinned PHP 8.3 platform, so a mismatch must fail the build instead of drifting silently.
-RUN env REDIS_HOST=172.17.0.1 composer install --no-dev --no-interaction --no-scripts
+# Defer autoload generation and its post-autoload-dump hooks until the build stage, after the full source tree is copied.
+RUN env REDIS_HOST=172.17.0.1 composer install --no-dev --no-interaction --no-scripts --no-autoloader
 
 FROM vendor AS build
 COPY . /app
