@@ -48,7 +48,7 @@ class HomeActionsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final actions = homeActions
         .visible()
-        .where((a) => a.placement == placement && !exclude.contains(a.id) && !a.hiddenIn.contains(skin))
+        .where((a) => (a.placement == placement || (placement == HomeActionPlacement.header && a.placement == HomeActionPlacement.pageHeader)) && !exclude.contains(a.id) && !a.hiddenIn.contains(skin))
         .toList();
     if (order.isNotEmpty) {
       actions.sort((a, b) => (order[a.id] ?? a.order).compareTo(order[b.id] ?? b.order));
