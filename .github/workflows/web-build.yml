@@ -42,6 +42,9 @@ jobs:
             cd "$GITHUB_WORKSPACE/assembled/mobile"
             flutter create . --platforms=web &&
             flutter pub get &&
+            mkdir -p web &&
+            curl -fL https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-2.7.7/sqlite3.wasm -o web/sqlite3.wasm &&
+            curl -fL https://github.com/simolus3/drift/releases/download/drift-2.31.0/drift_worker.js -o web/drift_worker.js &&
             flutter build web --release
           ) 2>&1 | tee "$GITHUB_WORKSPACE/flutter-build.log"
           build_status=${PIPESTATUS[0]}
