@@ -57,7 +57,7 @@ jobs:
           echo "FLUTTER_BUILD_EXIT_CODE=$build_status" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
           exit "$build_status"
 
-      - name: Verify API_BASE_URL and probe config endpoint
+      - name: Verify API_BASE_URL and probe public boot endpoints
         id: api_diagnostic
         if: steps.build.outcome == 'success'
         continue-on-error: true
@@ -67,28 +67,35 @@ jobs:
           cd "$GITHUB_WORKSPACE/assembled/mobile"
           backend='https://tgparty.ethiodeploy.app'
           origin='https://tgparty-web.pages.dev'
-          echo "=== BUILD URL CHECK ===" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          log="$GITHUB_WORKSPACE/flutter-build.log"
+          echo "=== BUILD URL CHECK ===" | tee -a "$log"
           if grep -Fq "$backend" build/web/main.dart.js; then
-            echo "API_BASE_URL_FOUND=YES" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+            echo "API_BASE_URL_FOUND=YES" | tee -a "$log"
           else
-            echo "API_BASE_URL_FOUND=NO" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+            echo "API_BASE_URL_FOUND=NO" | tee -a "$log"
           fi
-          echo "=== CONFIG SETTINGS CURL (full response headers) ===" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
-          curl --connect-timeout 15 --max-time 40 -sS -i \
-            -H "Origin: $origin" \
-            -w '\nCURL_HTTP_STATUS=%{http_code}\n' \
-            "$backend/api/config/settings" 2>&1 | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
-          curl_exit=${PIPESTATUS[0]}
-          echo "CURL_EXIT_CODE=$curl_exit" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
-          if grep -qi '^Access-Control-Allow-Origin:' "$GITHUB_WORKSPACE/flutter-build.log"; then
-            echo "CORS_ALLOW_ORIGIN=PRESENT" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
-          else
-            echo "CORS_ALLOW_ORIGIN=MISSING" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
-          fi
-          status="$(grep -o 'CURL_HTTP_STATUS=[0-9]*' "$GITHUB_WORKSPACE/flutter-build.log" | tail -n 1 | cut -d= -f2)"
-          if [ "$curl_exit" -ne 0 ] || [ "$status" != "200" ] || ! grep -qi '^Access-Control-Allow-Origin:' "$GITHUB_WORKSPACE/flutter-build.log" || ! grep -Fq "API_BASE_URL_FOUND=YES" "$GITHUB_WORKSPACE/flutter-build.log"; then
-            exit 1
-          fi
+
+          failed=0
+          for endpoint in colors/v2 i18n/languages; do
+            label="$(echo "$endpoint" | tr '/' '_')"
+            echo "=== BOOT ENDPOINT: /api/$endpoint ===" | tee -a "$log"
+            curl --connect-timeout 15 --max-time 40 -sS -i \
+              -H "Origin: $origin" \
+              -w '\nHTTP_STATUS_%{url_effective}=%{http_code}\n' \
+              "$backend/api/$endpoint" 2>&1 | tee -a "$log"
+            curl_exit=${PIPESTATUS[0]}
+            echo "CURL_EXIT_$label=$curl_exit" | tee -a "$log"
+            if [ "$curl_exit" -ne 0 ]; then failed=1; fi
+            if ! grep -qi '^Access-Control-Allow-Origin:' "$log"; then
+              echo "CORS_ALLOW_ORIGIN_$label=MISSING" | tee -a "$log"
+              failed=1
+            else
+              echo "CORS_ALLOW_ORIGIN_$label=PRESENT" | tee -a "$log"
+            fi
+            if ! grep -Fqi "Access-Control-Allow-Origin: $origin" "$log"; then failed=1; fi
+            if ! grep -Fq "API_BASE_URL_FOUND=YES" "$log"; then failed=1; fi
+          done
+          exit "$failed"
 
       - name: Publish full build log to web-build-logs branch
         if: always()
