@@ -11,10 +11,9 @@ if (str_contains($redisHost, '://')) {
         $redisHost = $parsedRedisHost;
     }
 }
-$redisScheme = strtolower((string) env('REDIS_SCHEME', 'tcp'));
-if ($redisScheme === 'rediss') {
-    $redisScheme = 'tls';
-}
+// Upstash Redis requires TLS. Force the PhpRedis transport to TLS so a stale
+// REDIS_SCHEME=tcp environment value cannot downgrade the connection.
+$redisScheme = 'tls';
 
 return [
 
