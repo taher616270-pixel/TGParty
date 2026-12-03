@@ -84,6 +84,7 @@ COPY docker/99-myapp-pm.ini /usr/local/etc/php/conf.d/
 COPY docker/99-short-open-tag.ini /usr/local/etc/php/conf.d/
 RUN rm /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini
 COPY docker/docker-php-ext-opcache.ini /usr/local/etc/php/conf.d/
+RUN printf '%s\n' 'log_errors=On' 'error_log=/dev/stderr' 'display_errors=stderr' 'error_reporting=E_ALL' > /usr/local/etc/php/conf.d/99-octane-diagnostics.ini
 RUN docker-php-ext-enable swoole && php -m | grep -qix swoole
 
 COPY docker/octana-supervisor.conf /etc/supervisor/conf.d/supervisord.conf
@@ -95,6 +96,8 @@ ENV OCTANE_WORKERS=1
 ENV OCTANE_MAX_REQUESTS=500
 ENV OCTANE_TASK_WORKERS=1
 ENV OCTANE_SERVER="swoole"
+ENV SWOOLE_LOG_LEVEL=0
+ENV SWOOLE_LOG_FILE=/dev/stderr
 
 # .env is not in the build context (.dockerignore). Laravel's Dotenv is immutable: a variable already in the process environment is never overwritten from
 # the .env file, so compose's `env_file: .env` still beats these ENV lines, and they apply only when the host's .env says nothing about a key.
