@@ -107,3 +107,7 @@ jobs:
           path: assembled/mobile/build/web/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Fail workflow when Flutter Web build fails
+        if: steps.build.outcome == 'failure'
+        run: exit 1
