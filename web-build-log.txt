@@ -1,4 +1,4 @@
-COMMIT: c0787d5522b78eab615492a396d7266a4ad19590 | RESULT: SUCCESS
+COMMIT: 932c52be01cfa6b6223a2cf5e76dd139866a83b0 | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -156,30 +156,9 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.41M      0                              0100 713.8k 100 713.8k   0      0  2.41M      0                              0100 713.8k 100 713.8k   0      0  2.41M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  4.71M      0                              0100 713.8k 100 713.8k   0      0  4.70M      0                              0100 713.8k 100 713.8k   0      0  4.70M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.03M      0                              0100 346.9k 100 346.9k   0      0  1.03M      0                              0100 346.9k 100 346.9k   0      0  1.03M      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.98M      0                              0100 346.9k 100 346.9k   0      0  1.98M      0                              0100 346.9k 100 346.9k   0      0  1.98M      0                              0
 Compiling lib/main.dart for the Web...                          
-Wasm dry run findings:
-Found incompatibilities with WebAssembly.
-
-package:flutter_secure_storage_web/flutter_secure_storage_web.dart 5:1 - dart:html unsupported (0)
-package:flutter_secure_storage_web/flutter_secure_storage_web.dart 6:1 - dart:js_util unsupported (15)
-package:get_thumbnail_video/video_thumbnail_web.dart 2:1 - dart:html unsupported (0)
-package:on_audio_query_web/on_audio_query_web.dart 20:1 - dart:html unsupported (0)
-package:platform_device_id_web/platform_device_id_web.dart 6:1 - dart:html unsupported (0)
-package:flutter_secure_storage_web/src/subtle.dart 21:1 - dart:html unsupported (0)
-package:flutter_secure_storage_web/src/subtle.dart 22:1 - dart:js_util unsupported (15)
-package:flutter_secure_storage_web/src/subtle.dart 26:1 - package:js/js.dart unsupported (14)
-package:on_audio_query_web/src/extensions/format_extension.dart 3:1 - dart:html unsupported (0)
-
-Consider addressing these issues to enable wasm builds. See docs for more info: https://docs.flutter.dev/platform-integration/web/wasm
-
-Use --no-wasm-dry-run to disable these warnings.
-Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons), but found (MaterialIcons). This usually means you are referring to font families in an IconData class but not including them in the assets section of your pubspec.yaml, are missing the package that would include them, or are missing "uses-material-design: true".
-Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 40580 bytes (97.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
-Compiling lib/main.dart for the Web...                             83.5s
-✓ Built build/web
-FLUTTER_BUILD_EXIT_CODE=0
