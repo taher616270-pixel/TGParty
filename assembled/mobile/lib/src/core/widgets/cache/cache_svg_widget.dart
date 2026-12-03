@@ -81,6 +81,14 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) {
+      _cachedFilePath = widget.url.trim().isEmpty
+          ? ''
+          : (widget.url.contains('https') ? widget.url : EndPoints.getImage(widget.url));
+      _isError.value = _cachedFilePath.isEmpty;
+      _isLoading.value = false;
+      return;
+    }
     // Synchronous disk-cache hit: an already-cached SVG paints on the first
     // frame with no shimmer flash and no async re-resolve. Only the cache MISS falls through to _loadSvg().
     if (_trySyncCacheHit()) {
@@ -116,6 +124,14 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
   }
 
   Future<void> _loadSvg() async {
+    if (kIsWeb) {
+      _cachedFilePath = widget.url.trim().isEmpty
+          ? ''
+          : (widget.url.contains('https') ? widget.url : EndPoints.getImage(widget.url));
+      _isError.value = _cachedFilePath.isEmpty;
+      _isLoading.value = false;
+      return;
+    }
     _isLoading.value = true;
     _isError.value = false;
 
@@ -218,13 +234,19 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          SvgPicture.file(
-            _cachedFile!,
-            fit: widget.boxFit ?? BoxFit.contain,
-            alignment: Alignment.center,
-            errorBuilder: (context, error, stackTrace) =>
-                const SizedBox.shrink(),
-          ),
+          kIsWeb
+              ? SvgPicture.network(
+                  _cachedFilePath,
+                  fit: widget.boxFit ?? BoxFit.contain,
+                  alignment: Alignment.center,
+                  errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+                )
+              : SvgPicture.memory(
+                  _cachedFile!.readAsBytesSync(),
+                  fit: widget.boxFit ?? BoxFit.contain,
+                  alignment: Alignment.center,
+                  errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+                ),
           if (widget.child != null) widget.child!,
         ],
       ),
