@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:general/src/core/base/look.dart';
 import 'package:general/src/core/base/nav_bar_now.dart';
 import 'package:general/src/core/base/nav_tab.dart';
@@ -53,9 +52,9 @@ class _LayoutPageState extends State<LayoutPage>
     _loaded.add(start.id);
     di<LayoutBloc>().add(SelectNavTabEvent(start.id));
 
-    if (Platform.isAndroid) {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       ConstantsManager.devicePlatform = StringManager.android;
-    } else if (Platform.isIOS) {
+    } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
       ConstantsManager.devicePlatform = StringManager.ios;
     }
 
