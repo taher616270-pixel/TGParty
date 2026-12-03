@@ -1,0 +1,64 @@
+name: Flutter Web Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: assembled/mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+          cache: true
+
+      - name: Show toolchain versions
+        run: |
+          flutter --version
+          dart --version
+
+      - name: Create Web platform
+        run: flutter create . --platforms=web
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build Flutter Web release and preserve full log
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          flutter build web --release 2>&1 | tee "$GITHUB_WORKSPACE/flutter-build.log"
+          build_status=${PIPESTATUS[0]}
+          echo "FLUTTER_BUILD_EXIT_CODE=$build_status" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          exit "$build_status"
+
+      - name: Upload web build artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgparty-flutter-web
+          path: assembled/mobile/build/web/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload complete build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgparty-flutter-web-build-log
+          path: flutter-build.log
+          if-no-files-found: warn
+          retention-days: 14
