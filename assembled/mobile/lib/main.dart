@@ -3,7 +3,6 @@ import 'package:general/src/core/base/cache_clearers.dart';
 import 'package:general/src/core/base/known_errors.dart';
 import 'package:general/src/core/base/uncaught_errors.dart';
 import 'dart:async';
-import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -108,7 +107,7 @@ Future<void> main() async {
         DependencyInjectionService.init(),
         _openHiveBoxes(),
         Methods.getLocalPath().then((localPath) {
-          if (Platform.isIOS) {
+          if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
             EndPoints.iosPath = localPath;
           } else {
             EndPoints.androidPath = localPath;
