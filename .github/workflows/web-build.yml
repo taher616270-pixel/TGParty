@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: flutter-web-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-web:
     runs-on: ubuntu-latest
@@ -55,6 +59,7 @@ jobs:
         if: always()
         env:
           BUILD_OUTCOME: ${{ steps.build.outcome }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -73,22 +78,24 @@ jobs:
             fi
           } > "$RUNNER_TEMP/web-build-log.txt"
 
-          cd "$GITHUB_WORKSPACE"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          log_dir="$RUNNER_TEMP/web-build-logs-repo"
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
-          if git ls-remote --exit-code --heads origin web-build-logs >/dev/null 2>&1; then
-            git fetch origin web-build-logs
-            git checkout -B web-build-logs FETCH_HEAD
+          if git ls-remote --exit-code --heads "$remote" web-build-logs >/dev/null 2>&1; then
+            git clone --depth 1 --branch web-build-logs "$remote" "$log_dir"
           else
-            git checkout --orphan web-build-logs
-            git rm -rf . >/dev/null 2>&1 || true
+            mkdir -p "$log_dir"
+            git -C "$log_dir" init
+            git -C "$log_dir" remote add origin "$remote"
+            git -C "$log_dir" checkout --orphan web-build-logs
           fi
 
-          cp "$RUNNER_TEMP/web-build-log.txt" ./web-build-log.txt
-          git add web-build-log.txt
-          git commit -m "Record Flutter Web build log for $GITHUB_SHA"
-          git push origin HEAD:web-build-logs
+          git -C "$log_dir" config user.name "github-actions[bot]"
+          git -C "$log_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$RUNNER_TEMP/web-build-log.txt" "$log_dir/web-build-log.txt"
+          git -C "$log_dir" add web-build-log.txt
+          git -C "$log_dir" commit -m "Record Flutter Web build log for $GITHUB_SHA"
+          git -C "$log_dir" push origin HEAD:web-build-logs
 
       - name: Upload web build artifact
         if: always()
