@@ -1,4 +1,4 @@
-COMMIT: c3825d702c2f0cb4595086de85df0cd29c1d08d5 | RESULT: FAILED
+COMMIT: f9a8c05cf3908435d62a69e1a133a1c27c808491 | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -156,11 +156,11 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  4.11M      0                              0100 713.8k 100 713.8k   0      0  4.11M      0                              0100 713.8k 100 713.8k   0      0  4.11M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.10M      0                              0100 713.8k 100 713.8k   0      0  2.10M      0                              0100 713.8k 100 713.8k   0      0  2.10M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.84M      0                              0100 346.9k 100 346.9k   0      0  1.84M      0                              0100 346.9k 100 346.9k   0      0  1.83M      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0 852.1k      0                              0100 346.9k 100 346.9k   0      0 852.0k      0                              0100 346.9k 100 346.9k   0      0 851.8k      0                              0
 Compiling lib/main.dart for the Web...                          
 Wasm dry run findings:
 Found incompatibilities with WebAssembly.
@@ -180,14 +180,14 @@ Consider addressing these issues to enable wasm builds. See docs for more info: 
 Use --no-wasm-dry-run to disable these warnings.
 Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons), but found (MaterialIcons). This usually means you are referring to font families in an IconData class but not including them in the assets section of your pubspec.yaml, are missing the package that would include them, or are missing "uses-material-design: true".
 Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 40580 bytes (97.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
-Compiling lib/main.dart for the Web...                            125.1s
+Compiling lib/main.dart for the Web...                            124.4s
 ✓ Built build/web
 FLUTTER_BUILD_EXIT_CODE=0
 === BUILD URL CHECK ===
 API_BASE_URL_FOUND=YES
 === BOOT ENDPOINT: /api/colors/v2 ===
 HTTP/2 500 
-date: Thu, 03 Dec 2026 13:18:47 GMT
+date: Thu, 03 Dec 2026 14:39:03 GMT
 content-type: application/json
 cache-control: no-cache, private
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
@@ -201,11 +201,11 @@ x-content-type-options: nosniff
 x-frame-options: SAMEORIGIN
 x-ratelimit-limit: 90
 x-ratelimit-remaining: 89
-x-request-id: 03c6e8fd-c346-483c-8dcd-93c1ef15de34
+x-request-id: 1a69c990-b03f-48af-a664-151fa48fe260
 x-xss-protection: 1; mode=block
 cf-cache-status: DYNAMIC
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=%2BwhCWmsCQQx4OY5tCl%2FK6n3vi9%2F%2FvovGFTZJzAHAQVla5U1%2BpFV6k%2BXhqD6%2FT%2BL61ONHz2nCFfk96fYPGR4zGwRcdIq%2BHd04KOekoTFttRUbqP1t0fD24JzEeLh%2FEOaTx2ngut04jsB81Q%3D%3D"}]}
-cf-ray: a642dbf47840b6c6-IAD
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=FB%2B8biLHAk5d7RnSIIDgwo53sfLG6rADk8BTnkOPfmiihLoLv43f5W3w13vfvP3docVzfH6Mg0fpbVhSdw6ZM8xsrWWMIHDfD0Z7b60D9gVljjrW6KLp1%2BAMQe8UBBefSZSmm6LW%2BwuYXQ%3D%3D"}]}
+cf-ray: a64351853e27552b-SJC
 alt-svc: h3=":443"; ma=86400
 
 {"success":false,"message":"Oops, something went wrong. Please try again later","data":null,"paginates":null,"ok":false,"code":"common.server_error"}
@@ -214,7 +214,7 @@ CURL_EXIT_colors_v2=0
 CORS_ALLOW_ORIGIN_colors_v2=MISSING
 === BOOT ENDPOINT: /api/i18n/languages ===
 HTTP/2 500 
-date: Thu, 03 Dec 2026 13:18:47 GMT
+date: Thu, 03 Dec 2026 14:39:04 GMT
 content-type: application/json
 cache-control: no-cache, private
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
@@ -227,12 +227,12 @@ vary: accept-encoding
 x-content-type-options: nosniff
 x-frame-options: SAMEORIGIN
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 59
-x-request-id: b964caee-848c-4b9f-a51d-698aa0f7fcb6
+x-ratelimit-remaining: 58
+x-request-id: 61798d8b-96e6-48ad-a9e1-dc6b5ecd25a5
 x-xss-protection: 1; mode=block
 cf-cache-status: DYNAMIC
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=FzxaI2KxTT5qNJlKw6DTF4%2BmfMJjeNKqz7LkBgPBhBl7CoJU56YpVXsIDUHrVo11%2FUsa4dJHZZQ%2FtcZ0LPTzIEF2XhgbBbYIDjK%2FRqQZTcPo5feskLXjlaAHhMamCuabKXdOctpxJWphkw%3D%3D"}]}
-cf-ray: a642dbf949607417-EWR
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=8TiESZ2jELCI5532lwmW%2BP6%2BdE7T53ROgUZQ5rJRTyW88%2FVP0PWurEYL136rdtxt3ckOGO7dYdrKyhs4Du1smYz8wBDeOlPiYfO6v0avUoSoLLes%2BCBAK5x2l3wvSDAtnK7%2BkyUXzvh9TQ%3D%3D"}]}
+cf-ray: a643518fdea08b3c-SJC
 alt-svc: h3=":443"; ma=86400
 
 {"success":false,"message":"Oops, something went wrong. Please try again later","data":null,"paginates":null,"ok":false,"code":"common.server_error"}
