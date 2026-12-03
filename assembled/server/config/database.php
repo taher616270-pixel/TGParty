@@ -2,6 +2,20 @@
 
 use Illuminate\Support\Str;
 
+// Normalize Redis host values so the host never carries a URI scheme that
+// conflicts with PhpRedisConnector's separate scheme option.
+$redisHost = (string) env('REDIS_HOST', '127.0.0.1');
+if (str_contains($redisHost, '://')) {
+    $parsedRedisHost = parse_url($redisHost, PHP_URL_HOST);
+    if (is_string($parsedRedisHost) && $parsedRedisHost !== '') {
+        $redisHost = $parsedRedisHost;
+    }
+}
+$redisScheme = strtolower((string) env('REDIS_SCHEME', 'tcp'));
+if ($redisScheme === 'rediss') {
+    $redisScheme = 'tls';
+}
+
 return [
 
     /*
@@ -163,8 +177,8 @@ return [
 
         'default' => [
             'url' => env('REDIS_URL'),
-            'scheme' => env('REDIS_SCHEME', 'tcp'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'scheme' => $redisScheme,
+            'host' => $redisHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_DB', '0'),
@@ -186,8 +200,8 @@ return [
         // in config/queue.php; QueueBlocksLongerThanItsSocketWaitsTest holds that.
         'queue' => [
             'url' => env('REDIS_URL'),
-            'scheme' => env('REDIS_SCHEME', 'tcp'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'scheme' => $redisScheme,
+            'host' => $redisHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_DB', '0'),
@@ -198,8 +212,8 @@ return [
 
         'cache' => [
             'url' => env('REDIS_URL'),
-            'scheme' => env('REDIS_SCHEME', 'tcp'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'scheme' => $redisScheme,
+            'host' => $redisHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_CACHE_DB', '1'),
@@ -209,8 +223,8 @@ return [
 
         'session' => [
             'url' => env('REDIS_URL'),
-            'scheme' => env('REDIS_SCHEME', 'tcp'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'scheme' => $redisScheme,
+            'host' => $redisHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_SESSION_DB', '2'),
