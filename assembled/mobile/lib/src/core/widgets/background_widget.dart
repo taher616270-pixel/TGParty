@@ -16,6 +16,7 @@ class BackgroundImgWidget extends StatelessWidget {
     this.img,
     super.key,
     this.resize,
+    this.headerMode,
   });
 
   /// True when the buyer CHOSE the top bar — the seven brand colours, or a
