@@ -76,7 +76,7 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
   final _isError = ValueNotifier<bool>(false);
 
   String _cachedFilePath = '';
-  File? _cachedFile;
+  String? _cachedSvgContent;
 
   @override
   void initState() {
@@ -93,6 +93,7 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
   /// Resolves the on-disk cache path for [widget.url] WITHOUT any await and,
   /// if the file already exists with content, records it. Returns true on a hit.
   bool _trySyncCacheHit() {
+    if (kIsWeb) return false;
     final raw = widget.url.trim();
     if (raw.isEmpty || !raw.toLowerCase().endsWith('.svg')) return false;
     try {
@@ -102,7 +103,7 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
       final f = File(path);
       if (f.existsSync() && f.lengthSync() > 0) {
         _cachedFilePath = path;
-        _cachedFile = f;
+        _cachedSvgContent = f.readAsStringSync();
         return true;
       }
     } catch (swallowedError, swallowedStack) { logSwallowed(swallowedError, swallowedStack, '_CacheSvgWidgetState._trySyncCacheHit'); }
@@ -131,10 +132,17 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
     }
 
     try {
+      if (kIsWeb) {
+        final response = await Dio().get<String>(url, options: Options(responseType: ResponseType.plain));
+        _cachedSvgContent = response.data;
+        _cachedFilePath = url;
+        _isError.value = _cachedSvgContent == null || _cachedSvgContent!.isEmpty;
+        return;
+      }
       final file = await _svgCacheManager.getCachedSvg(url);
       if (file != null && await file.exists()) {
         _cachedFilePath = file.path;
-        _cachedFile = file;
+        _cachedSvgContent = await file.readAsString();
         _isError.value = false;
       } else {
         widget.detectError?.call();
@@ -218,8 +226,8 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          SvgPicture.file(
-            _cachedFile!,
+          SvgPicture.string(
+            _cachedSvgContent!,
             fit: widget.boxFit ?? BoxFit.contain,
             alignment: Alignment.center,
             errorBuilder: (context, error, stackTrace) =>
