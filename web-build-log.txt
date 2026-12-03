@@ -1,4 +1,4 @@
-COMMIT: 80ccfb881a923d8ec9fab635b46077f0a364f0c4 | RESULT: FAILED
+COMMIT: 8a4a9a9208e249c53854e3948fdc9e6f64cb5358 | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -156,11 +156,11 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  1.93M      0                              0100 713.8k 100 713.8k   0      0  1.93M      0                              0100 713.8k 100 713.8k   0      0  1.93M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.16M      0                              0100 713.8k 100 713.8k   0      0  2.16M      0                              0100 713.8k 100 713.8k   0      0  2.16M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.01M      0                              0100 346.9k 100 346.9k   0      0  1.01M      0                              0100 346.9k 100 346.9k   0      0  1.01M      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0 945.5k      0                              0100 346.9k 100 346.9k   0      0 945.4k      0                              0100 346.9k 100 346.9k   0      0 945.2k      0                              0
 Compiling lib/main.dart for the Web...                          
 Wasm dry run findings:
 Found incompatibilities with WebAssembly.
@@ -235,6 +235,6 @@ Error: Compilation failed.
 #20     main (package:flutter_tools/executable.dart:103:3)
 <asynchronous suspension>
 
-Compiling lib/main.dart for the Web...                             91.0s
+Compiling lib/main.dart for the Web...                             66.8s
 Error: Failed to compile application for the Web.
 FLUTTER_BUILD_EXIT_CODE=1
