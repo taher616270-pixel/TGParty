@@ -1,4 +1,4 @@
-COMMIT: e46476ab0dd4434b08ca0eb1dfb37e4b58c393e0 | RESULT: FAILED
+COMMIT: 80ccfb881a923d8ec9fab635b46077f0a364f0c4 | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -156,11 +156,11 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  4.18M      0                              0100 713.8k 100 713.8k   0      0  4.17M      0                              0100 713.8k 100 713.8k   0      0  4.17M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  1.93M      0                              0100 713.8k 100 713.8k   0      0  1.93M      0                              0100 713.8k 100 713.8k   0      0  1.93M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.71M      0                              0100 346.9k 100 346.9k   0      0  1.71M      0                              0100 346.9k 100 346.9k   0      0  1.71M      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.01M      0                              0100 346.9k 100 346.9k   0      0  1.01M      0                              0100 346.9k 100 346.9k   0      0  1.01M      0                              0
 Compiling lib/main.dart for the Web...                          
 Wasm dry run findings:
 Found incompatibilities with WebAssembly.
@@ -178,64 +178,63 @@ package:on_audio_query_web/src/extensions/format_extension.dart 3:1 - dart:html 
 Consider addressing these issues to enable wasm builds. See docs for more info: https://docs.flutter.dev/platform-integration/web/wasm
 
 Use --no-wasm-dry-run to disable these warnings.
-Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons), but found (MaterialIcons). This usually means you are referring to font families in an IconData class but not including them in the assets section of your pubspec.yaml, are missing the package that would include them, or are missing "uses-material-design: true".
-Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 40580 bytes (97.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
-Compiling lib/main.dart for the Web...                            121.3s
-✓ Built build/web
-FLUTTER_BUILD_EXIT_CODE=0
-=== BUILD URL CHECK ===
-API_BASE_URL_FOUND=YES
-=== BOOT ENDPOINT: /api/colors/v2 ===
-HTTP/2 500 
-date: Thu, 03 Dec 2026 16:01:48 GMT
-content-type: application/json
-cache-control: no-cache, private
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-permissions-policy: camera=(), microphone=(), geolocation=()
-referrer-policy: strict-origin-when-cross-origin
-server: cloudflare
-strict-transport-security: max-age=31536000; includeSubDomains
-vary: Origin
-vary: accept-encoding
-x-content-type-options: nosniff
-x-frame-options: SAMEORIGIN
-x-ratelimit-limit: 90
-x-ratelimit-remaining: 89
-x-request-id: ea6dbfed-3505-4588-834b-3b969738e66a
-x-xss-protection: 1; mode=block
-cf-cache-status: DYNAMIC
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=20%2BIjpXLheFsZAJunZmdxW8EA9OU%2BLpH6smE%2BgbLYn40VmQHiMLODQ7zgBZN3PMKUA9uewd9KCiYUJ4lSHnJg8zycrUhmMFEQBt3h%2BhfJ7xqMC3ItJsy4NrMKwO8s%2B%2BOuzSv5nRwTcoKow%3D%3D"}]}
-cf-ray: a643cac20ee7af4a-GRU
-alt-svc: h3=":443"; ma=86400
+Target dart2js failed: ProcessException: Process exited abnormally with exit code 1:
+../../../../../.pub-cache/hosted/pub.dev/utd_media_client-2.14.1/lib/src/utdm_client.dart:113:39:
+Error: Member not found: 'initialized'.
+        engineInitialized: rtc.WebRTC.initialized,
+                                      ^^^^^^^^^^^
+../../../../../.pub-cache/hosted/pub.dev/utd_media_client-2.14.1/lib/src/utdm_client.dart:127:23:
+Error: Member not found: 'initialized'.
+      if (!rtc.WebRTC.initialized) _engineAudioProfileIsMedia = wantsMedia;
+                      ^^^^^^^^^^^
+../../../../../.pub-cache/hosted/pub.dev/utd_media_client-2.14.1/lib/src/utdm_client.dart:138:56:
+Error: Member not found: 'initialized'.
+      if (debugNativeInitialize != null || !rtc.WebRTC.initialized) {
+                                                       ^^^^^^^^^^^
+Error: Compilation failed.
+  Command: /opt/hostedtoolcache/flutter/stable-3.44.0-x64/flutter/bin/cache/dart-sdk/bin/dart compile js --platform-binaries=/opt/hostedtoolcache/flutter/stable-3.44.0-x64/flutter/bin/cache/flutter_web_sdk/kernel --invoker=flutter_tool -Ddart.vm.product=true -DAPI_BASE_URL=https://tgparty.ethiodeploy.app -DFLUTTER_VERSION=3.44.0 -DFLUTTER_CHANNEL=stable -DFLUTTER_GIT_URL=https://github.com/flutter/flutter.git -DFLUTTER_FRAMEWORK_REVISION=559ffa3f75 -DFLUTTER_ENGINE_REVISION=4c525dac5e -DFLUTTER_DART_VERSION=3.12.0 -DFLUTTER_WEB_USE_SKIA=true -DFLUTTER_WEB_USE_SKWASM=false -DFLUTTER_WEB_CANVASKIT_URL=https://www.gstatic.com/flutter-canvaskit/4c525dac5ebe5971c5708ef73558ed8edcf4a362/ --native-null-assertions --no-source-maps -O4 --minify -o /home/runner/work/TGParty/TGParty/assembled/mobile/.dart_tool/flutter_build/c7a08dbdbc109ab657b30c987bfa42a5/app.dill --packages=/home/runner/work/TGParty/TGParty/assembled/mobile/.dart_tool/package_config.json --cfe-only /home/runner/work/TGParty/TGParty/assembled/mobile/.dart_tool/flutter_build/c7a08dbdbc109ab657b30c987bfa42a5/main.dart
+#0      RunResult.throwException (package:flutter_tools/src/base/process.dart:153:5)
+#1      _DefaultProcessUtils.run (package:flutter_tools/src/base/process.dart:379:19)
+<asynchronous suspension>
+#2      Dart2JSTarget.build (package:flutter_tools/src/build_system/targets/web.dart:208:5)
+<asynchronous suspension>
+#3      _BuildInstance._invokeInternal (package:flutter_tools/src/build_system/build_system.dart:937:9)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546:21)
+<asynchronous suspension>
+#5      _BuildInstance.invokeTarget (package:flutter_tools/src/build_system/build_system.dart:875:32)
+<asynchronous suspension>
+#6      Future.wait.<anonymous closure> (dart:async/future.dart:546:21)
+<asynchronous suspension>
+#7      _BuildInstance.invokeTarget (package:flutter_tools/src/build_system/build_system.dart:875:32)
+<asynchronous suspension>
+#8      FlutterBuildSystem.build (package:flutter_tools/src/build_system/build_system.dart:684:16)
+<asynchronous suspension>
+#9      WebBuilder.buildWeb (package:flutter_tools/src/web/compile.dart:107:34)
+<asynchronous suspension>
+#10     BuildWebCommand.runCommand (package:flutter_tools/src/commands/build_web.dart:293:5)
+<asynchronous suspension>
+#11     FlutterCommand.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command.dart:1630:27)
+<asynchronous suspension>
+#12     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+<asynchronous suspension>
+#13     CommandRunner.runCommand (package:args/command_runner.dart:212:13)
+<asynchronous suspension>
+#14     FlutterCommandRunner.runCommand.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:496:9)
+<asynchronous suspension>
+#15     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+<asynchronous suspension>
+#16     FlutterCommandRunner.runCommand (package:flutter_tools/src/runner/flutter_command_runner.dart:431:5)
+<asynchronous suspension>
+#17     FlutterCommandRunner.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:307:33)
+<asynchronous suspension>
+#18     run.<anonymous closure>.<anonymous closure> (package:flutter_tools/runner.dart:104:11)
+<asynchronous suspension>
+#19     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+<asynchronous suspension>
+#20     main (package:flutter_tools/executable.dart:103:3)
+<asynchronous suspension>
 
-{"success":false,"message":"Oops, something went wrong. Please try again later","data":null,"paginates":null,"ok":false,"code":"common.server_error"}
-HTTP_STATUS_https://tgparty.ethiodeploy.app/api/colors/v2=500
-CURL_EXIT_colors_v2=0
-CORS_ALLOW_ORIGIN_colors_v2=MISSING
-=== BOOT ENDPOINT: /api/i18n/languages ===
-HTTP/2 500 
-date: Thu, 03 Dec 2026 16:01:51 GMT
-content-type: application/json
-cache-control: no-cache, private
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-permissions-policy: camera=(), microphone=(), geolocation=()
-referrer-policy: strict-origin-when-cross-origin
-server: cloudflare
-strict-transport-security: max-age=31536000; includeSubDomains
-vary: Origin
-vary: accept-encoding
-x-content-type-options: nosniff
-x-frame-options: SAMEORIGIN
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 59
-x-request-id: 84cd9be6-637a-441b-a1f8-dab1d4fd6070
-x-xss-protection: 1; mode=block
-cf-cache-status: DYNAMIC
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=l%2FjmskLmUdXmdn0kuyEGe1xpx32DQQw1I8sCX45%2FC1sg1exBiFSpBTJwfEjT9V8F24MGwawRMMyYG%2BxnU1WUtogdy1emTAxQX6eh0Uq0KkBGLieJMtp4HtVaUhodSc67CWX5ulK2WqF%2FQQ%3D%3D"}]}
-cf-ray: a643cacbdc9501c6-GRU
-alt-svc: h3=":443"; ma=86400
-
-{"success":false,"message":"Oops, something went wrong. Please try again later","data":null,"paginates":null,"ok":false,"code":"common.server_error"}
-HTTP_STATUS_https://tgparty.ethiodeploy.app/api/i18n/languages=500
-CURL_EXIT_i18n_languages=0
-CORS_ALLOW_ORIGIN_i18n_languages=MISSING
+Compiling lib/main.dart for the Web...                             91.0s
+Error: Failed to compile application for the Web.
+FLUTTER_BUILD_EXIT_CODE=1
