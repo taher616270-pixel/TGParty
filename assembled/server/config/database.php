@@ -11,9 +11,9 @@ if (str_contains($redisHost, '://')) {
         $redisHost = $parsedRedisHost;
     }
 }
-// Upstash Redis requires TLS. Force the PhpRedis transport to TLS so a stale
-// REDIS_SCHEME=tcp environment value cannot downgrade the connection.
-$redisScheme = 'tls';
+// Build an explicit TLS URI for PhpRedis. Do not let REDIS_URL or a stale
+// REDIS_SCHEME value override the Upstash transport with plain TCP.
+$redisTlsHost = 'tls://' . $redisHost;
 
 return [
 
@@ -175,9 +175,8 @@ return [
         ],
 
         'default' => [
-            'url' => env('REDIS_URL'),
-            'scheme' => $redisScheme,
-            'host' => $redisHost,
+            'url' => null,
+            'host' => $redisTlsHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_DB', '0'),
@@ -198,9 +197,8 @@ return [
         // Only the read timeout differs, and it has to stay above every block_for
         // in config/queue.php; QueueBlocksLongerThanItsSocketWaitsTest holds that.
         'queue' => [
-            'url' => env('REDIS_URL'),
-            'scheme' => $redisScheme,
-            'host' => $redisHost,
+            'url' => null,
+            'host' => $redisTlsHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_DB', '0'),
@@ -210,9 +208,8 @@ return [
         ],
 
         'cache' => [
-            'url' => env('REDIS_URL'),
-            'scheme' => $redisScheme,
-            'host' => $redisHost,
+            'url' => null,
+            'host' => $redisTlsHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_CACHE_DB', '1'),
@@ -221,9 +218,8 @@ return [
         ],
 
         'session' => [
-            'url' => env('REDIS_URL'),
-            'scheme' => $redisScheme,
-            'host' => $redisHost,
+            'url' => null,
+            'host' => $redisTlsHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_SESSION_DB', '2'),
