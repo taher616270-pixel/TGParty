@@ -1,12 +1,6 @@
-import 'dart:io';
-
 import 'package:meta/meta.dart';
+import 'connection/shared.dart' as connection;
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/sqlite3.dart';
-import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 
 import 'tables/chat_tables.dart';
 import 'daos/rooms_dao.dart';
@@ -286,25 +280,5 @@ class AppDatabase extends _$AppDatabase {
   @visibleForTesting
   Future<void> runOrphanRecoveryForTest() => _recoverOrphanDmMessages();
 
-  static QueryExecutor _openConnection() {
-    return LazyDatabase(() async {
-      final dir = await getApplicationDocumentsDirectory();
-      final file = File(p.join(dir.path, '[REMOVED]_chat.sqlite'));
-
-      if (Platform.isAndroid) {
-        await applyWorkaroundToOpenSqlite3OnOldAndroidVersions();
-        final cachebase = (await getTemporaryDirectory()).path;
-        sqlite3.tempDirectory = cachebase;
-      }
-
-      return NativeDatabase.createInBackground(
-        file,
-        setup: (db) {
-          db.execute('PRAGMA busy_timeout = 30000');
-          db.execute('PRAGMA journal_mode = WAL');
-          db.execute('PRAGMA foreign_keys = ON');
-        },
-      );
-    });
-  }
+  static QueryExecutor _openConnection() => connection.openConnection();
 }
