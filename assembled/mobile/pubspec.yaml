@@ -260,10 +260,6 @@ dependency_overrides:
   # audio engine underneath a release without a single line of our code
   # changing. Asked the Stream team for a tagged release; bump this ref when
   # they ship one.
-  flutter_webrtc:
-    git:
-      url: https://github.com/UTD-Stream-Engine/webrtc-utd.git
-      ref: v1.4.0-utd.1
   # Local fork that fixes the abandoned upstream's own name mismatch (#7):
   # its `dependencies:` pull in `on_audio_query_android_v1_8` for the real
   # Android implementation, but its `plugin.platforms.android.default_package`
