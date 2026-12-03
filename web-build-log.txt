@@ -1,4 +1,4 @@
-COMMIT: dcc6ce54aa5557fce30473af6a13f14f74b399a7 | RESULT: FAILED
+COMMIT: da5ae6e2366ec768e4b910bd7be7d5ebe6f6ae2f | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -156,9 +156,57 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  4.98M      0                              0100 713.8k 100 713.8k   0      0  4.98M      0                              0100 713.8k 100 713.8k   0      0  4.98M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  4.99M      0                              0100 713.8k 100 713.8k   0      0  4.99M      0                              0100 713.8k 100 713.8k   0      0  4.99M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
   0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  2.19M      0                              0100 346.9k 100 346.9k   0      0  2.19M      0                              0100 346.9k 100 346.9k   0      0  2.19M      0                              0
 Compiling lib/main.dart for the Web...                          
+Wasm dry run findings:
+Found incompatibilities with WebAssembly.
+
+package:flutter_secure_storage_web/flutter_secure_storage_web.dart 5:1 - dart:html unsupported (0)
+package:flutter_secure_storage_web/flutter_secure_storage_web.dart 6:1 - dart:js_util unsupported (15)
+package:get_thumbnail_video/video_thumbnail_web.dart 2:1 - dart:html unsupported (0)
+package:on_audio_query_web/on_audio_query_web.dart 20:1 - dart:html unsupported (0)
+package:platform_device_id_web/platform_device_id_web.dart 6:1 - dart:html unsupported (0)
+package:flutter_secure_storage_web/src/subtle.dart 21:1 - dart:html unsupported (0)
+package:flutter_secure_storage_web/src/subtle.dart 22:1 - dart:js_util unsupported (15)
+package:flutter_secure_storage_web/src/subtle.dart 26:1 - package:js/js.dart unsupported (14)
+package:on_audio_query_web/src/extensions/format_extension.dart 3:1 - dart:html unsupported (0)
+
+Consider addressing these issues to enable wasm builds. See docs for more info: https://docs.flutter.dev/platform-integration/web/wasm
+
+Use --no-wasm-dry-run to disable these warnings.
+Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons), but found (MaterialIcons). This usually means you are referring to font families in an IconData class but not including them in the assets section of your pubspec.yaml, are missing the package that would include them, or are missing "uses-material-design: true".
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 40580 bytes (97.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Compiling lib/main.dart for the Web...                            118.5s
+✓ Built build/web
+FLUTTER_BUILD_EXIT_CODE=0
+=== BUILD URL CHECK ===
+API_BASE_URL_FOUND=YES
+=== CONFIG SETTINGS CURL (full response headers) ===
+HTTP/2 401 
+date: Thu, 03 Dec 2026 12:38:34 GMT
+content-type: application/json
+cache-control: no-cache, private
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+permissions-policy: camera=(), microphone=(), geolocation=()
+referrer-policy: strict-origin-when-cross-origin
+server: cloudflare
+strict-transport-security: max-age=31536000; includeSubDomains
+vary: Origin
+vary: accept-encoding
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-request-id: 214a1f8b-7d73-46ac-a1db-967967f6d526
+x-xss-protection: 1; mode=block
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=F%2BqrA4%2FLEAEvYuSy3%2BNBoifdWz40%2FiOA4I9xXGCjZEPM4UUp1URgXuxsyTU1YgPF%2FTZkcLPfWEfTJt1h8kkWNCI95iJ4NL%2FW3hq6mvXo3F2hGFbeS58f2hiYD3cA%2BBNI4sw4ANPBvnI20A%3D%3D"}]}
+cf-ray: a642a1102e3f48fa-IAD
+alt-svc: h3=":443"; ma=86400
+
+{"success":false,"message":"Unauthenticated","data":[],"paginates":null,"ok":false,"code":"common.unauthenticated"}
+CURL_HTTP_STATUS=401
+CURL_EXIT_CODE=0
+CORS_ALLOW_ORIGIN=MISSING
