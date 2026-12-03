@@ -116,3 +116,6 @@ export 'package:general/src/core/base/parameters.dart';
 // app-shell bloc
 export 'package:general/src/core/bloc/layout_bloc.dart';
 
+
+/// Optional region filter hook. No region is excluded unless configured by the server.
+bool isExcludedRegion({String? iso, String? name, String? nameEn, String? phoneCode}) => false;
