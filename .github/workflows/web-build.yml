@@ -7,18 +7,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-web:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: assembled/mobile
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -32,21 +31,61 @@ jobs:
           flutter --version
           dart --version
 
-      - name: Create Web platform
-        run: flutter create . --platforms=web
-
-      - name: Get dependencies
-        run: flutter pub get
-
-      - name: Build Flutter Web release and preserve full log
+      - name: Create Web platform, get dependencies, and build
+        id: build
+        continue-on-error: true
         shell: bash
         run: |
           set +e
           set -o pipefail
-          flutter build web --release 2>&1 | tee "$GITHUB_WORKSPACE/flutter-build.log"
+          (
+            cd "$GITHUB_WORKSPACE/assembled/mobile"
+            flutter create . --platforms=web &&
+            flutter pub get &&
+            flutter build web --release
+          ) 2>&1 | tee "$GITHUB_WORKSPACE/flutter-build.log"
           build_status=${PIPESTATUS[0]}
           echo "FLUTTER_BUILD_EXIT_CODE=$build_status" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
           exit "$build_status"
+
+      - name: Publish full build log to web-build-logs branch
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$BUILD_OUTCOME" = "success" ]; then
+            result="SUCCESS"
+          else
+            result="FAILED"
+          fi
+
+          {
+            printf 'COMMIT: %s | RESULT: %s\n' "$GITHUB_SHA" "$result"
+            if [ -f "$GITHUB_WORKSPACE/flutter-build.log" ]; then
+              cat "$GITHUB_WORKSPACE/flutter-build.log"
+            else
+              printf 'Build log was not created; setup or an earlier step may have failed.\n'
+            fi
+          } > "$GITHUB_WORKSPACE/web-build-log.txt"
+
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin web-build-logs >/dev/null 2>&1; then
+            git fetch origin web-build-logs
+            git checkout -B web-build-logs FETCH_HEAD
+          else
+            git checkout --orphan web-build-logs
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          cp "$GITHUB_WORKSPACE/web-build-log.txt" ./web-build-log.txt
+          git add web-build-log.txt
+          git commit -m "Record Flutter Web build log for $GITHUB_SHA"
+          git push origin HEAD:web-build-logs
 
       - name: Upload web build artifact
         if: always()
@@ -54,14 +93,5 @@ jobs:
         with:
           name: tgparty-flutter-web
           path: assembled/mobile/build/web/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Upload complete build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tgparty-flutter-web-build-log
-          path: flutter-build.log
           if-no-files-found: warn
           retention-days: 14
