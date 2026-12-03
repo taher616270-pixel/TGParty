@@ -22,6 +22,7 @@ class AppScaffold extends StatelessWidget {
     this.resizeToAvoidBottomInset,
     this.extendBodyBehindAppBar = false,
     this.appBar,
+    this.headerMode,
   });
 
   final Widget body;
