@@ -39,9 +39,11 @@ jobs:
           echo "CONFIG_CURL_EXIT_CODE=${PIPESTATUS[0]}"
 
           echo "=== CORS HEADER CHECK ==="
-          if grep -qi '^Access-Control-Allow-Origin:' config-diagnostic.txt; then
-            echo "CORS_ALLOW_ORIGIN=PRESENT"
-            grep -i '^Access-Control-Allow-Origin:' config-diagnostic.txt
-          else
-            echo "CORS_ALLOW_ORIGIN=MISSING"
-          fi
+          for file in health-diagnostic.txt config-diagnostic.txt; do
+            echo "HEADERS_IN=$file"
+            if grep -qi '^Access-Control-Allow-Origin:' "$file"; then
+              grep -i '^Access-Control-Allow-Origin:' "$file"
+            else
+              echo "CORS_ALLOW_ORIGIN=MISSING"
+            fi
+          done
