@@ -42,6 +42,22 @@ jobs:
       - name: Generate Flutter Web platform files
         run: flutter create --platforms=web .
 
+      - name: Select browser-compatible WebRTC package for this web-only build
+        working-directory: assembled/mobile
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('pubspec.yaml')
+          s = p.read_text()
+          pattern = r'(?m)^  flutter_webrtc:\n    git:\n      url: https://github\.com/UTD-Stream-Engine/webrtc-utd\.git\n      ref: v1\.4\.0-utd\.1\n'
+          updated, count = re.subn(pattern, '', s)
+          if count != 1:
+              raise SystemExit(f'Expected one UTD native override, found {count}')
+          p.write_text(updated)
+          PY
+
       - name: Resolve dependencies
         run: flutter pub get
 
