@@ -1,0 +1,36 @@
+name: Sync Wallet Composer Lock
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "assembled/server/Modules/Wallet/composer.json"
+      - "assembled/server/composer.json"
+      - ".github/workflows/sync-wallet-composer-lock.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  update-lock:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: assembled/server
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, curl, intl, openssl, mbstring, zip, gd, pdo_mysql
+          tools: composer:v2
+      - name: Resolve Wallet module dependencies
+        run: composer update maatwebsite/excel spatie/laravel-translatable --no-scripts --no-interaction --prefer-dist
+      - name: Commit updated lock file
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          repository: .
+          file_pattern: assembled/server/composer.lock
+          commit_message: "fix(server): sync Wallet module Composer dependencies"
