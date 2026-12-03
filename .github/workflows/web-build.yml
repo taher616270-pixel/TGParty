@@ -51,21 +51,55 @@ jobs:
             curl -fL https://github.com/simolus3/drift/releases/download/drift-2.31.0/drift_worker.js -o web/drift_worker.js &&
             UTD_FILE="$(find "$PUB_CACHE/hosted/pub.dev" -path '*/utd_media_client-*/lib/src/utdm_client.dart' -print -quit)" &&
             if [ -n "$UTD_FILE" ]; then sed -i 's/rtc\.WebRTC\.initialized/false/g' "$UTD_FILE"; fi &&
-            flutter build web --release
+            flutter build web --release --dart-define=API_BASE_URL=https://tgparty.ethiodeploy.app
           ) 2>&1 | tee "$GITHUB_WORKSPACE/flutter-build.log"
           build_status=${PIPESTATUS[0]}
           echo "FLUTTER_BUILD_EXIT_CODE=$build_status" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
           exit "$build_status"
 
+      - name: Verify API_BASE_URL and probe config endpoint
+        id: api_diagnostic
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          cd "$GITHUB_WORKSPACE/assembled/mobile"
+          backend='https://tgparty.ethiodeploy.app'
+          origin='https://tgparty-web.pages.dev'
+          echo "=== BUILD URL CHECK ===" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          if grep -Fq "$backend" build/web/main.dart.js; then
+            echo "API_BASE_URL_FOUND=YES" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          else
+            echo "API_BASE_URL_FOUND=NO" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          fi
+          echo "=== CONFIG SETTINGS CURL (full response headers) ===" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          curl --connect-timeout 15 --max-time 40 -sS -i \
+            -H "Origin: $origin" \
+            -w '\nCURL_HTTP_STATUS=%{http_code}\n' \
+            "$backend/api/config/settings" 2>&1 | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          curl_exit=${PIPESTATUS[0]}
+          echo "CURL_EXIT_CODE=$curl_exit" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          if grep -qi '^Access-Control-Allow-Origin:' "$GITHUB_WORKSPACE/flutter-build.log"; then
+            echo "CORS_ALLOW_ORIGIN=PRESENT" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          else
+            echo "CORS_ALLOW_ORIGIN=MISSING" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
+          fi
+          status="$(grep -o 'CURL_HTTP_STATUS=[0-9]*' "$GITHUB_WORKSPACE/flutter-build.log" | tail -n 1 | cut -d= -f2)"
+          if [ "$curl_exit" -ne 0 ] || [ "$status" != "200" ] || ! grep -qi '^Access-Control-Allow-Origin:' "$GITHUB_WORKSPACE/flutter-build.log" || ! grep -Fq "API_BASE_URL_FOUND=YES" "$GITHUB_WORKSPACE/flutter-build.log"; then
+            exit 1
+          fi
+
       - name: Publish full build log to web-build-logs branch
         if: always()
         env:
           BUILD_OUTCOME: ${{ steps.build.outcome }}
+          DIAGNOSTIC_OUTCOME: ${{ steps.api_diagnostic.outcome }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$BUILD_OUTCOME" = "success" ]; then
+          if [ "$BUILD_OUTCOME" = "success" ] && [ "$DIAGNOSTIC_OUTCOME" = "success" ]; then
             result="SUCCESS"
           else
             result="FAILED"
@@ -108,6 +142,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Fail workflow when Flutter Web build fails
-        if: steps.build.outcome == 'failure'
+      - name: Fail workflow when build or API diagnostic fails
+        if: steps.build.outcome == 'failure' || steps.api_diagnostic.outcome == 'failure'
         run: exit 1
