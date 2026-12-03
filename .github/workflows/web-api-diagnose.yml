@@ -15,7 +15,7 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Check backend config endpoint and CORS headers
+      - name: Check backend health and config endpoint CORS
         shell: bash
         run: |
           set +e
@@ -23,19 +23,25 @@ jobs:
           origin='https://tgparty-web.pages.dev'
           echo "BACKEND=$backend"
           echo "ORIGIN=$origin"
+
+          echo "=== HEALTH ENDPOINT ==="
           curl --connect-timeout 15 --max-time 40 -sS -i \
             -H "Origin: $origin" \
-            -w '\nCURL_HTTP_STATUS=%{http_code}\n' \
-            "$backend/api/config/settings" 2>&1 | tee api-diagnostic.txt
-          curl_exit=${PIPESTATUS[0]}
-          echo "CURL_EXIT_CODE=$curl_exit"
-          if [ "$curl_exit" -ne 0 ]; then
-            echo "API_DIAGNOSTIC=NO_RESPONSE_OR_CURL_ERROR"
-            exit 0
-          fi
-          if grep -qi '^Access-Control-Allow-Origin:' api-diagnostic.txt; then
+            -w '\nHEALTH_HTTP_STATUS=%{http_code}\n' \
+            "$backend/api/health" 2>&1 | tee health-diagnostic.txt
+          echo "HEALTH_CURL_EXIT_CODE=${PIPESTATUS[0]}"
+
+          echo "=== CONFIG SETTINGS ENDPOINT (AUTH REQUIRED; 401 WITHOUT TOKEN) ==="
+          curl --connect-timeout 15 --max-time 40 -sS -i \
+            -H "Origin: $origin" \
+            -w '\nCONFIG_HTTP_STATUS=%{http_code}\n' \
+            "$backend/api/config/settings" 2>&1 | tee config-diagnostic.txt
+          echo "CONFIG_CURL_EXIT_CODE=${PIPESTATUS[0]}"
+
+          echo "=== CORS HEADER CHECK ==="
+          if grep -qi '^Access-Control-Allow-Origin:' config-diagnostic.txt; then
             echo "CORS_ALLOW_ORIGIN=PRESENT"
-            grep -i '^Access-Control-Allow-Origin:' api-diagnostic.txt
+            grep -i '^Access-Control-Allow-Origin:' config-diagnostic.txt
           else
             echo "CORS_ALLOW_ORIGIN=MISSING"
           fi
