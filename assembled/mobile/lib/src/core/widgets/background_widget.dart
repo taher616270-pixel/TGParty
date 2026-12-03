@@ -3,8 +3,6 @@ import 'package:general/src/core/base/theme_palette.dart';
 
 enum HeaderMode { main }
 
-enum HeaderMode { main }
-
 class BackgroundImgWidget extends StatelessWidget {
   final Widget child;
   final String? img;
