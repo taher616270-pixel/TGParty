@@ -91,9 +91,9 @@ COPY docker/octana-supervisor.conf /etc/supervisor/conf.d/supervisord.conf
 RUN env CACHE_DRIVER=file SESSION_DRIVER=array QUEUE_CONNECTION=sync \
     php artisan octane:install --server=swoole
 
-ENV OCTANE_WORKERS=8
+ENV OCTANE_WORKERS=1
 ENV OCTANE_MAX_REQUESTS=500
-ENV OCTANE_TASK_WORKERS=4
+ENV OCTANE_TASK_WORKERS=1
 ENV OCTANE_SERVER="swoole"
 
 # .env is not in the build context (.dockerignore). Laravel's Dotenv is immutable: a variable already in the process environment is never overwritten from
