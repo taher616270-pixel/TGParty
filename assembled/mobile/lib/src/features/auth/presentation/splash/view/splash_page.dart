@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/auth/auth.dart';
 import 'package:general/src/features/auth/presentation/splash/config_app/config_app_bloc.dart';
@@ -18,9 +17,9 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    if (Platform.isAndroid) {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       ConstantsManager.devicePlatform = StringManager.android;
-    } else if (Platform.isIOS) {
+    } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
       ConstantsManager.devicePlatform = StringManager.ios;
     }
 
