@@ -1,0 +1,53 @@
+name: TGParty Flutter Web
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/tgparty-web-iphone
+    paths:
+      - "assembled/mobile/**"
+      - ".github/workflows/tgparty-web.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: assembled/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.0"
+          channel: stable
+          cache: true
+
+      - name: Generate Flutter Web platform files
+        run: flutter create --platforms=web .
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Build web release
+        run: flutter build web --release --dart-define=API_BASE_URL=https://tgparty.ethiodeploy.app
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgparty-web
+          path: assembled/mobile/build/web/
+          if-no-files-found: error
+          retention-days: 14
