@@ -49,6 +49,8 @@ jobs:
             mkdir -p web &&
             curl -fL https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-2.9.4/sqlite3.wasm -o web/sqlite3.wasm &&
             curl -fL https://github.com/simolus3/drift/releases/download/drift-2.31.0/drift_worker.js -o web/drift_worker.js &&
+            UTD_FILE="$(find "$PUB_CACHE/hosted/pub.dev" -path '*/utd_media_client-*/lib/src/utdm_client.dart' -print -quit)" &&
+            if [ -n "$UTD_FILE" ]; then sed -i 's/rtc\.WebRTC\.initialized/false/g' "$UTD_FILE"; fi &&
             flutter build web --release
           ) 2>&1 | tee "$GITHUB_WORKSPACE/flutter-build.log"
           build_status=${PIPESTATUS[0]}
