@@ -1,18 +1,18 @@
-COMMIT: 56ff12eb321701e99f317cad886dcbf41f8c8905 | RESULT: FAILED
+COMMIT: dcc6ce54aa5557fce30473af6a13f14f74b399a7 | RESULT: FAILED
 Recreating project ....
-  general.iml (created)
-  web/favicon.png (created)
-  web/index.html (created)
-  web/manifest.json (created)
-  web/icons/Icon-maskable-512.png (created)
-  web/icons/Icon-192.png (created)
-  web/icons/Icon-maskable-192.png (created)
-  web/icons/Icon-512.png (created)
-  .idea/libraries/KotlinJavaRuntime.xml (created)
   .idea/libraries/Dart_SDK.xml (created)
+  .idea/libraries/KotlinJavaRuntime.xml (created)
+  .idea/runConfigurations/main_dart.xml (created)
   .idea/modules.xml (created)
   .idea/workspace.xml (created)
-  .idea/runConfigurations/main_dart.xml (created)
+  web/manifest.json (created)
+  web/favicon.png (created)
+  web/index.html (created)
+  web/icons/Icon-maskable-192.png (created)
+  web/icons/Icon-512.png (created)
+  web/icons/Icon-192.png (created)
+  web/icons/Icon-maskable-512.png (created)
+  general.iml (created)
   test/widget_test.dart (created)
 Resolving dependencies...
 Downloading packages...
@@ -156,9 +156,9 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.56M      0                              0100 713.8k 100 713.8k   0      0  2.56M      0                              0100 713.8k 100 713.8k   0      0  2.56M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  4.98M      0                              0100 713.8k 100 713.8k   0      0  4.98M      0                              0100 713.8k 100 713.8k   0      0  4.98M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.20M      0                              0100 346.9k 100 346.9k   0      0  1.20M      0                              0100 346.9k 100 346.9k   0      0  1.20M      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  2.19M      0                              0100 346.9k 100 346.9k   0      0  2.19M      0                              0100 346.9k 100 346.9k   0      0  2.19M      0                              0
 Compiling lib/main.dart for the Web...                          
