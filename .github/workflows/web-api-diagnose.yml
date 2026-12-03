@@ -1,0 +1,41 @@
+name: TGParty Web API Diagnostic
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/web-api-diagnose.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check backend config endpoint and CORS headers
+        shell: bash
+        run: |
+          set +e
+          backend='https://tgparty.ethiodeploy.app'
+          origin='https://tgparty-web.pages.dev'
+          echo "BACKEND=$backend"
+          echo "ORIGIN=$origin"
+          curl --connect-timeout 15 --max-time 40 -sS -i \
+            -H "Origin: $origin" \
+            -w '\nCURL_HTTP_STATUS=%{http_code}\n' \
+            "$backend/api/config/settings" 2>&1 | tee api-diagnostic.txt
+          curl_exit=${PIPESTATUS[0]}
+          echo "CURL_EXIT_CODE=$curl_exit"
+          if [ "$curl_exit" -ne 0 ]; then
+            echo "API_DIAGNOSTIC=NO_RESPONSE_OR_CURL_ERROR"
+            exit 0
+          fi
+          if grep -qi '^Access-Control-Allow-Origin:' api-diagnostic.txt; then
+            echo "CORS_ALLOW_ORIGIN=PRESENT"
+            grep -i '^Access-Control-Allow-Origin:' api-diagnostic.txt
+          else
+            echo "CORS_ALLOW_ORIGIN=MISSING"
+          fi
