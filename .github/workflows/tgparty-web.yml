@@ -39,8 +39,13 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate Flutter Web platform files
-        run: flutter create --platforms=web .
+      - name: Ensure Flutter Web scaffold exists
+        run: |
+          if [ ! -f web/index.html ]; then
+            flutter create --platforms=web --no-pub .
+          else
+            echo 'Using the checked-in mobile-first web scaffold.'
+          fi
 
       - name: Select browser-compatible WebRTC package for this web-only build
         working-directory: assembled/mobile
