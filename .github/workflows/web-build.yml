@@ -50,24 +50,37 @@ jobs:
 
             PUB_CACHE_DIR="${PUB_CACHE:-$HOME/.pub-cache}"
             echo "PUB_CACHE_DIR=$PUB_CACHE_DIR"
-            UTD_FILE="$(find "$PUB_CACHE_DIR" -type f -path '*/utd_media_client-*/lib/src/utdm_client.dart' -print -quit)"
-            if [ -z "$UTD_FILE" ]; then
+            mapfile -t UTD_FILES < <(find "$PUB_CACHE_DIR" -type f -path '*/utd_media_client-*/lib/src/utdm_client.dart' -print | sort -V)
+            if [ "${#UTD_FILES[@]}" -eq 0 ]; then
               echo "ERROR: utd_media_client source not found in $PUB_CACHE_DIR" >&2
               find "$PUB_CACHE_DIR" -type f -name 'utdm_client.dart' -print >&2 || true
               exit 1
             fi
-            echo "UTD_SOURCE_FILE=$UTD_FILE"
-            UTD_MATCHES="$(grep -oF 'rtc.WebRTC.initialized' "$UTD_FILE" | wc -l | tr -d ' ')"
-            if [ "$UTD_MATCHES" -lt 1 ]; then
-              echo "ERROR: expected native-only WebRTC.initialized references were not found." >&2
+
+            total_replaced=0
+            for UTD_FILE in "${UTD_FILES[@]}"; do
+              echo "UTD_SOURCE_FILE=$UTD_FILE"
+              UTD_MATCHES="$(grep -oF 'rtc.WebRTC.initialized' "$UTD_FILE" | wc -l | tr -d ' ' || true)"
+              if [ "$UTD_MATCHES" -gt 0 ]; then
+                sed -i 's/rtc\.WebRTC\.initialized/false/g' "$UTD_FILE"
+                if grep -qF 'rtc.WebRTC.initialized' "$UTD_FILE"; then
+                  echo "ERROR: failed to patch every reference in $UTD_FILE" >&2
+                  exit 1
+                fi
+                total_replaced=$((total_replaced + UTD_MATCHES))
+                echo "UTD_PATCHED_FILE=$UTD_FILE references_replaced=$UTD_MATCHES"
+              fi
+            done
+
+            if grep -R -n -F 'rtc.WebRTC.initialized' "$PUB_CACHE_DIR/hosted/pub.dev"/utd_media_client-*/lib/src 2>/dev/null; then
+              echo "ERROR: incompatible WebRTC.initialized reference remains in a resolved utd_media_client version." >&2
               exit 1
             fi
-            sed -i 's/rtc\.WebRTC\.initialized/false/g' "$UTD_FILE"
-            if grep -qF 'rtc.WebRTC.initialized' "$UTD_FILE"; then
-              echo "ERROR: failed to patch every WebRTC.initialized reference." >&2
+            if [ "$total_replaced" -eq 0 ]; then
+              echo "ERROR: no utd_media_client WebRTC.initialized references were patched; refusing to build unpatched." >&2
               exit 1
             fi
-            echo "UTD_WEB_PATCH_OK=YES references_replaced=$UTD_MATCHES"
+            echo "UTD_WEB_PATCH_OK=YES references_replaced=$total_replaced"
             flutter build web --release --dart-define=API_BASE_URL=https://tgparty.ethiodeploy.app
           } 2>&1 | tee "$GITHUB_WORKSPACE/flutter-build.log"
 
