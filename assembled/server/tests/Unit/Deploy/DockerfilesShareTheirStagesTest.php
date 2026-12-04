@@ -117,6 +117,7 @@ final class DockerfilesShareTheirStagesTest extends TestCase
             }
             self::assertStringContainsString('pecl install redis-6.3.0', $run);
             self::assertStringContainsString('pecl install swoole-6.2.1', $run);
+            self::assertStringContainsString('--mount=type=cache,target=/tmp/pear/cache', $run, 'PECL source archives are cached between builds');
             self::assertStringContainsString('ffmpeg -version', $run, 'the layer proves ffmpeg survived the purge');
             self::assertStringContainsString('extension_loaded($e)', $run, 'the layer proves the extensions survived the purge');
         }
