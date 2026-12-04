@@ -36,5 +36,4 @@ RUN --mount=type=cache,target=/tmp/pear/cache,sharing=locked set -eux; \
     test -f "$(php -r 'echo ini_get("extension_dir");')/swoole.so"; \
     ffmpeg -version > /dev/null; mysql --version > /dev/null; supervisord --version > /dev/null
 
-LABEL org.opencontainers.image.title="TGParty PHP runtime" \\
-      org.opencontainers.image.description="PHP 8.3.36 with TGParty extensions, Redis 6.3.0 and Swoole 6.2.1 (compiled, not enabled)"
+LABEL org.opencontainers.image.title="TGParty PHP runtime" org.opencontainers.image.description="PHP 8.3.36 with TGParty extensions, Redis 6.3.0 and Swoole 6.2.1 (compiled, not enabled)"
