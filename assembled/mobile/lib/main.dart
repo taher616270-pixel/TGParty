@@ -170,9 +170,11 @@ Future<void> main() async {
       // Push isn't needed to render splash/home, so keep FCM init OFF the
       // pre-runApp critical path: fire it unawaited (still capped at 8s so a
       // fresh Firebase project can't hang it). Removes it from time-to-first-frame.
-      unawaited(NotificationService()
-          .initialize()
-          .timeout(const Duration(seconds: 8), onTimeout: () {}));
+      if (!kIsWeb) {
+        unawaited(NotificationService()
+            .initialize()
+            .timeout(const Duration(seconds: 8), onTimeout: () {}));
+      }
     } catch (error, stack) {
       Methods.printLog("❌ Initialization failed: $error");
       Methods.printLog("StackTrace: $stack");
@@ -231,7 +233,7 @@ Future<void> main() async {
           );
     // A feature that read a colour while registering waited for them (a first start has none yet): they are in now.
     await DependencyInjectionService.registerDeferred();
-    if (!booted && !AuthService().isAuthenticated) {
+    if (!kIsWeb && !booted && !AuthService().isAuthenticated) {
       // /config/settings is closed before sign-in: the language list carries the version.
       unawaited(LanguageCatalog.syncFromList());
     }
@@ -291,12 +293,27 @@ Future<void> main() async {
 }
 
 /// Runs an optional browser boot request without taking down the visible UI.
-Future<void> _webStartupTask(String name, Future<void> Function() task) async {
+Future<void> _webStartupTask(String name, Future<dynamic> Function() task) async {
+  void showFailure() {
+    final context = navKey.currentContext;
+    if (context == null) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?.hideCurrentSnackBar();
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text('تعذر الاتصال بالخادم ($name). الواجهة تعمل، أعد المحاولة لاحقاً.'),
+        duration: const Duration(seconds: 6),
+      ),
+    );
+  }
+
   try {
-    await task();
+    final result = await task();
+    if (result == false) showFailure();
   } catch (error, stack) {
     Methods.printLog('Web startup $name failed; continuing with cached/default UI: $error');
     Methods.printLog('$stack');
+    showFailure();
   }
 }
 
