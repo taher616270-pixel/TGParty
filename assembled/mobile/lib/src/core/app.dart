@@ -120,7 +120,7 @@ class _MainLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      bottom: !Platform.isIOS,
+      bottom: !kIsWeb && !Platform.isIOS,
       top: false,
       child: ListenableBuilder(
         listenable: Listenable.merge([
