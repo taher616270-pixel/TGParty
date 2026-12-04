@@ -427,7 +427,17 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function setupLanguages(): void
     {
-        Config::set('admin.extensions.multi-language.languages', Language::getEnabledLanguages());
+        try {
+            $languages = Language::getEnabledLanguages();
+        } catch (\Throwable $e) {
+            if (! \App\Support\Database\MissingTable::matches($e, 'languages')) {
+                throw $e;
+            }
+
+            $languages = [];
+        }
+
+        Config::set('admin.extensions.multi-language.languages', $languages);
         Config::set('admin.logo', Cache::get('app_title', 'Default Title'));
     }
 
