@@ -52,7 +52,7 @@ COPY --from=build /app /app
 FROM app AS octane-image
 # Laravel's schema-state loader invokes the mysql CLI directly. The provider's database certificate is self-signed,
 # so keep the connection encrypted but disable client certificate verification for this CLI import.
-RUN mkdir -p /etc/mysql/conf.d && printf '%s\\n' '[client]' 'ssl=1' '[client-mariadb]' 'disable-ssl-verify-server-cert' > /etc/mysql/conf.d/zz-tgparty-migration-client.cnf
+RUN mkdir -p /etc/mysql/conf.d && printf '%s\n' '[client]' 'ssl=1' '[client-mariadb]' 'disable-ssl-verify-server-cert' > /etc/mysql/conf.d/zz-tgparty-migration-client.cnf
 COPY docker/docker-php-uploads.ini /usr/local/etc/php/conf.d/
 COPY docker/99-myapp-pm.ini /usr/local/etc/php/conf.d/
 COPY docker/99-short-open-tag.ini /usr/local/etc/php/conf.d/
