@@ -26,7 +26,9 @@ RUN --mount=type=cache,target=/tmp/pear/cache,sharing=locked set -eux; \
 RUN --mount=type=cache,target=/tmp/pear/cache,sharing=locked set -eux; \
     printf "no\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\n" | pecl install swoole-6.2.1; \
     docker-php-source delete; \
-    rm -rf /tmp/pear /tmp/* /root/.pearrc; \
+    rm -rf /tmp/pear/build /tmp/pear/download /tmp/pear/temp; \
+    find /tmp -mindepth 1 -maxdepth 1 ! -name pear -exec rm -rf {} +; \
+    rm -f /root/.pearrc; \
     apt-mark auto '.*' > /dev/null; \
     xargs -r apt-mark manual < /tmp/tgparty-apt-manual; \
     find /usr/local -type f -executable -exec ldd '{}' ';' | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\\n", so }' | sort -u | xargs -r dpkg-query --search | grep -v "^diversion by" | cut -d: -f1 | sort -u | xargs -r apt-mark manual; \
