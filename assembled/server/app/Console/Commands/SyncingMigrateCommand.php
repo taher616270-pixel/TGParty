@@ -23,7 +23,14 @@ class SyncingMigrateCommand extends MigrateCommand
     {
         $existing = $this->shouldSync();
 
-        $exit = $this->migrate();
+        try {
+            $exit = $this->migrate();
+        } catch (\\Throwable $e) {
+            Log::critical('database.migrate.failed', ['exception' => $e]);
+            $this->components->error('Migration failed: ' . $e->getMessage());
+
+            return self::FAILURE;
+        }
 
         if ($existing && $exit === self::SUCCESS && ! $this->syncRows()) {
             return self::FAILURE;
@@ -66,7 +73,7 @@ class SyncingMigrateCommand extends MigrateCommand
             $result = $this->runSync(fn (string $line) => $this->line($line));
         } catch (\Throwable $e) {
             Log::critical('appgo.sync.after_migrate_failed', ['exception' => $e]);
-            $this->components->error('The sync after migrate failed (' . get_class($e) . ', the message is in the log). The migrations ARE applied; run `php artisan appgo:sync` and read its output.');
+            $this->components->error('The sync after migrate failed: ' . $e->getMessage() . ' The migrations ARE applied; run `php artisan appgo:sync` and read its output.');
 
             return false;
         }
