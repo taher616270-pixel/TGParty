@@ -20,6 +20,7 @@ import 'package:general/src/core/network/file_cache_store.dart';
 import 'package:general/src/core/realtime/realtime_link.dart';
 import 'package:general/src/core/services/auth_service.dart';
 import 'package:platform_device_id_plus/platform_device_id.dart';
+import 'package:uuid/uuid.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 class DioFactory {
@@ -284,7 +285,21 @@ class DioFactory {
   /// available later (permissions granted, platform initialised),
   /// and we don't want to be permanently stuck on a marker.
   Future<String> ensureDeviceId({int attemptsPerCall = 3}) async {
-    if (kIsWeb) return 'failed_to_get_deviceId';
+    if (kIsWeb) {
+      // Browser has no native device identifier. Keep a random, app-scoped
+      // identifier in Hive so registration/login receive a stable device token
+      // instead of the native-plugin failure marker.
+      const webDeviceIdKey = 'web_device_id_v1';
+      final stored = HiveManager().getData<String>(KeysManager.USER_BOX, webDeviceIdKey);
+      if (_isReliableDeviceId(stored)) {
+        _cachedDeviceId = stored;
+        return stored!;
+      }
+      final generated = const Uuid().v4();
+      _cachedDeviceId = generated;
+      await HiveManager().saveData(KeysManager.USER_BOX, webDeviceIdKey, generated);
+      return generated;
+    }
     if (_isReliableDeviceId(_cachedDeviceId)) return _cachedDeviceId!;
 
     for (var attempt = 1; attempt <= attemptsPerCall; attempt++) {
