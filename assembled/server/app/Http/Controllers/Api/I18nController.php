@@ -29,24 +29,33 @@ class I18nController extends Controller
 
     public function languages(): JsonResponse
     {
-        $percent = DB::table('translation_stats')->where('scope', TranslationVersion::SCOPE_APP)->get()->keyBy('language_code');
-        $default = Language::defaultCode();
-        $list = [];
+        try {
+            $percent = DB::table('translation_stats')->where('scope', TranslationVersion::SCOPE_APP)->get()->keyBy('language_code');
+            $default = Language::defaultCode();
+            $list = [];
 
-        foreach (Language::registry() as $code => $row) {
-            if (! $row['is_enabled']) {
-                continue;
+            foreach (Language::registry() as $code => $row) {
+                if (! $row['is_enabled']) {
+                    continue;
+                }
+                $stat = $percent[$code] ?? null;
+                $list[] = [
+                    'code' => $code, 'name' => $row['name'], 'native_name' => $row['native_name'], 'direction' => $row['direction'],
+                    'is_default' => $code === $default,
+                    'bundle_version' => TranslationVersion::current($code, TranslationVersion::SCOPE_APP),
+                    'translated_percent' => ($stat && $stat->total > 0) ? round(100 * $stat->translated / $stat->total, 1) : 0,
+                ];
             }
-            $stat = $percent[$code] ?? null;
-            $list[] = [
-                'code' => $code, 'name' => $row['name'], 'native_name' => $row['native_name'], 'direction' => $row['direction'],
-                'is_default' => $code === $default,
-                'bundle_version' => TranslationVersion::current($code, TranslationVersion::SCOPE_APP),
-                'translated_percent' => ($stat && $stat->total > 0) ? round(100 * $stat->translated / $stat->total, 1) : 0,
-            ];
-        }
 
-        return response()->json($list)->header('Cache-Control', 'public, max-age=60');
+            return response()->json($list)->header('Cache-Control', 'public, max-age=60');
+        } catch (\Throwable $e) {
+            if (! \App\Support\Database\MissingTable::matches($e)) {
+                throw $e;
+            }
+
+            // Before schema repair, return the neutral language list instead of a 500.
+            return response()->json([])->header('Cache-Control', 'public, max-age=10');
+        }
     }
 
     public function bundle(Request $request, string $code): JsonResponse|Response
