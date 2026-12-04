@@ -7,6 +7,10 @@ use Illuminate\Support\Str;
 $redisUrl = (string) env('REDIS_URL', '');
 $redisUrlParts = $redisUrl !== '' ? parse_url($redisUrl) : false;
 
+if ($redisUrl !== '' && $redisUrlParts === false) {
+    throw new RuntimeException('REDIS_URL is not a valid URL.');
+}
+
 $redisUrlScheme = is_array($redisUrlParts) ? strtolower((string) ($redisUrlParts['scheme'] ?? 'redis')) : 'redis';
 $redisUrlHost = is_array($redisUrlParts) ? (string) ($redisUrlParts['host'] ?? '') : '';
 $redisUrlPort = is_array($redisUrlParts) ? (int) ($redisUrlParts['port'] ?? 6379) : 6379;
@@ -221,7 +225,7 @@ return [
             'username' => $redisUsername,
             'password' => $redisPassword,
             'port' => $redisPort,
-            'database' => env('REDIS_DB', '0'),
+            'database' => env('REDIS_DB', $redisDefaultDatabase),
             'read_timeout' => (float) env('REDIS_QUEUE_READ_TIMEOUT', 60),
             'timeout' => 2.0,
             'retry_after' => 5000,
