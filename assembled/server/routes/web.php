@@ -25,6 +25,11 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Container/platform liveness probe: no database, settings, translations, session or cache access.
+Route::get('/health', fn () => response('OK', 200))
+    ->withoutMiddleware('web')
+    ->name('health');
+
 // A hashed panel bundle that a deploy replaced: a page cached before it still asks for the old address (see PanelAssets::currentFileFor).
 Route::get('/build/panel/{file}', function (string $file) {
     $current = \App\Admin\Support\PanelAssets::currentFileFor($file);
