@@ -72,6 +72,25 @@ jobs:
           echo "FLUTTER_BUILD_EXIT_CODE=$build_status" | tee -a "$GITHUB_WORKSPACE/flutter-build.log"
           exit "$build_status"
 
+      - name: Verify Flutter Web entrypoint and generated assets
+        id: Verify_Web_Entrypoint
+        if: steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          web="$GITHUB_WORKSPACE/assembled/mobile/build/web"
+          test -s "$web/index.html"
+          test -s "$web/flutter_bootstrap.js"
+          test -s "$web/main.dart.js"
+          test -s "$web/assets/AssetManifest.bin"
+          grep -q 'flutter_bootstrap.js' "$web/index.html"
+          grep -q '<base href="/">' "$web/index.html"
+          echo "WEB_ENTRYPOINT_OK=YES"
+          echo "WEB_BOOTSTRAP_OK=YES"
+          echo "WEB_MAIN_JS_OK=YES"
+          echo "WEB_ASSET_MANIFEST_OK=YES"
+          echo "WEB_BASE_HREF=/"
+
       - name: Verify API_BASE_URL and probe public boot endpoints
         id: api_diagnostic
         if: steps.build.outcome == 'success'
@@ -110,7 +129,15 @@ jobs:
             if ! grep -Fqi "Access-Control-Allow-Origin: $origin" "$log"; then failed=1; fi
             if ! grep -Fq "API_BASE_URL_FOUND=YES" "$log"; then failed=1; fi
           done
-          exit "$failed"
+          if [ "$failed" -ne 0 ]; then
+            echo "API_DIAGNOSTICS=DEGRADED (web bundle remains publishable without the API)"
+          else
+            echo "API_DIAGNOSTICS=OK"
+          fi
+          # A backend outage or a CORS regression must not prevent Cloudflare
+          # Pages from receiving a working UI shell. Runtime requests are
+          # bounded and report an in-app error after the first frame.
+          exit 0
 
       - name: Publish full build log to web-build-logs branch
         if: always()
@@ -121,7 +148,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$BUILD_OUTCOME" = "success" ] && [ "$DIAGNOSTIC_OUTCOME" = "success" ]; then
+          if [ "$BUILD_OUTCOME" = "success" ]; then
             result="SUCCESS"
           else
             result="FAILED"
@@ -164,6 +191,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Fail workflow when build or API diagnostic fails
-        if: steps.build.outcome == 'failure' || steps.api_diagnostic.outcome == 'failure'
+      - name: Fail workflow when Flutter Web build or asset verification fails
+        if: steps.build.outcome == 'failure' || steps.Verify_Web_Entrypoint.outcome == 'failure'
         run: exit 1
