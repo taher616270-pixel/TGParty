@@ -1,10 +1,11 @@
 <?php
 
+
+declare(strict_types=1);
+
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
-
-declare(strict_types=1);
 
 /**
  * A previous schema-dump import may have left an existing database with a
