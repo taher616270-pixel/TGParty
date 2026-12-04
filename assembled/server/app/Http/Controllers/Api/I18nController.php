@@ -73,10 +73,20 @@ class I18nController extends Controller
             return response('', 304, $headers);
         }
 
+        try {
+            $strings = AppBundle::strings($code, $version);
+        } catch (\Throwable $e) {
+            if (! \App\Support\Database\MissingTable::matches($e)) {
+                throw $e;
+            }
+
+            $strings = [];
+        }
+
         return response()->json([
             'version' => $version,
             'direction' => $registry[$code]['direction'],
-            'strings' => (object) AppBundle::strings($code, $version),
+            'strings' => (object) $strings,
         ])->withHeaders($headers);
     }
 
@@ -106,11 +116,24 @@ class I18nController extends Controller
             return response()->json(['version' => $version, 'full' => false, 'set' => (object) [], 'removed' => []])->withHeaders($headers);
         }
 
-        $delta = $since === null ? null : AppDelta::since($code, $since, $version);
-        if ($delta === null) {
+        try {
+            $delta = $since === null ? null : AppDelta::since($code, $since, $version);
+            if ($delta === null) {
+                $strings = AppBundle::strings($code, $version);
+
+                return response()->json([
+                    'version' => $version, 'full' => true, 'direction' => $registry[$code]['direction'],
+                    'strings' => (object) $strings,
+                ])->withHeaders($headers);
+            }
+        } catch (\Throwable $e) {
+            if (! \App\Support\Database\MissingTable::matches($e)) {
+                throw $e;
+            }
+
             return response()->json([
-                'version' => $version, 'full' => true, 'direction' => $registry[$code]['direction'],
-                'strings' => (object) AppBundle::strings($code, $version),
+                'version' => 0, 'full' => true, 'direction' => $registry[$code]['direction'],
+                'strings' => (object) [],
             ])->withHeaders($headers);
         }
 
