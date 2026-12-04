@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:general/src/core/base/first_info_gate.dart';
 import 'package:general/src/core/base/request_headers.dart';
 import 'package:general/src/core/base/sign_out_hooks.dart';
@@ -225,6 +226,8 @@ class DioFactory {
   /// can retry later. Once a real id is held it is not read again: the read goes through the platform (a turn of the event loop,
   /// and it ran at every logout / account switch).
   static Future<void> initDeviceId() async {
+    // Browser has no native device-id plugin; do not block dependency injection.
+    if (kIsWeb) return;
     await _initDeviceInfo();
     if (_isReliableDeviceId(_cachedDeviceId)) return;
     try {
@@ -241,6 +244,7 @@ class DioFactory {
   /// `X-OS-Version` headers. A failed read leaves them null and the headers are
   /// simply not sent.
   static Future<void> _initDeviceInfo() async {
+    if (kIsWeb) return;
     if (_deviceModel != null && _osVersion != null) return;
     try {
       final plugin = DeviceInfoPlugin();
@@ -280,6 +284,7 @@ class DioFactory {
   /// available later (permissions granted, platform initialised),
   /// and we don't want to be permanently stuck on a marker.
   Future<String> ensureDeviceId({int attemptsPerCall = 3}) async {
+    if (kIsWeb) return 'failed_to_get_deviceId';
     if (_isReliableDeviceId(_cachedDeviceId)) return _cachedDeviceId!;
 
     for (var attempt = 1; attempt <= attemptsPerCall; attempt++) {
