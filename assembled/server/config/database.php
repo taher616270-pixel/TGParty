@@ -2,8 +2,9 @@
 
 use Illuminate\Support\Str;
 
-// Normalize Redis host values so the host never carries a URI scheme that
-// conflicts with PhpRedisConnector's separate scheme option.
+// Prefer the Redis URL injected by EthioDeploy. Keep the individual
+// REDIS_* settings as a fallback for local development and legacy deployments.
+$redisUrl = env('REDIS_URL');
 $redisHost = (string) env('REDIS_HOST', '127.0.0.1');
 if (str_contains($redisHost, '://')) {
     $parsedRedisHost = parse_url($redisHost, PHP_URL_HOST);
@@ -11,9 +12,6 @@ if (str_contains($redisHost, '://')) {
         $redisHost = $parsedRedisHost;
     }
 }
-// Build an explicit TLS URI for PhpRedis. Do not let REDIS_URL or a stale
-// REDIS_SCHEME value override the Upstash transport with plain TCP.
-$redisTlsHost = 'tls://' . $redisHost;
 
 return [
 
@@ -175,8 +173,8 @@ return [
         ],
 
         'default' => [
-            'url' => null,
-            'host' => $redisTlsHost,
+            'url' => $redisUrl,
+            'host' => $redisHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_DB', '0'),
@@ -197,8 +195,8 @@ return [
         // Only the read timeout differs, and it has to stay above every block_for
         // in config/queue.php; QueueBlocksLongerThanItsSocketWaitsTest holds that.
         'queue' => [
-            'url' => null,
-            'host' => $redisTlsHost,
+            'url' => $redisUrl,
+            'host' => $redisHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_DB', '0'),
@@ -208,8 +206,8 @@ return [
         ],
 
         'cache' => [
-            'url' => null,
-            'host' => $redisTlsHost,
+            'url' => $redisUrl,
+            'host' => $redisHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_CACHE_DB', '1'),
@@ -218,8 +216,8 @@ return [
         ],
 
         'session' => [
-            'url' => null,
-            'host' => $redisTlsHost,
+            'url' => $redisUrl,
+            'host' => $redisHost,
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_SESSION_DB', '2'),
