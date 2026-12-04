@@ -1,4 +1,4 @@
-COMMIT: 3d332d1f5818dbe071119f2cc5721834af786b16 | RESULT: FAILED
+COMMIT: 14be71274cce6f27c0f65b94066074a05e24e6c4 | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -156,12 +156,14 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.12M      0                              0100 713.8k 100 713.8k   0      0  2.12M      0                              0100 713.8k 100 713.8k   0      0  2.12M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  1.96M      0                              0100 713.8k 100 713.8k   0      0  1.96M      0                              0100 713.8k 100 713.8k   0      0  1.96M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.11M      0                              0100 346.9k 100 346.9k   0      0  1.11M      0                              0100 346.9k 100 346.9k   0      0  1.11M      0                              0
-Applied web-only utd_media_client compatibility patch: 3 references replaced.
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0 659.6k      0                              0100 346.9k 100 346.9k   0      0 659.5k      0                              0100 346.9k 100 346.9k   0      0 659.4k      0                              0
+PUB_CACHE_DIR=/home/runner/.pub-cache
+UTD_SOURCE_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.0/lib/src/utdm_client.dart
+UTD_WEB_PATCH_OK=YES references_replaced=3
 Compiling lib/main.dart for the Web...                          
 Wasm dry run findings:
 Found incompatibilities with WebAssembly.
@@ -236,6 +238,5 @@ Error: Compilation failed.
 #20     main (package:flutter_tools/executable.dart:103:3)
 <asynchronous suspension>
 
-Compiling lib/main.dart for the Web...                             70.3s
+Compiling lib/main.dart for the Web...                             85.0s
 Error: Failed to compile application for the Web.
-FLUTTER_BUILD_EXIT_CODE=1
