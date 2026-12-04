@@ -234,7 +234,12 @@ Future<void> main() async {
     // Deferred feature startup is best-effort on web: a plugin or optional
     // feature must never prevent runApp() and leave the browser on a blank page.
     try {
-      await DependencyInjectionService.registerDeferred();
+      final deferredStartup = DependencyInjectionService.registerDeferred();
+      if (kIsWeb) {
+        await deferredStartup.timeout(const Duration(seconds: 4));
+      } else {
+        await deferredStartup;
+      }
     } catch (error, stack) {
       Methods.printLog('Deferred feature registration failed; continuing to render app: $error');
       Methods.printLog('$stack');
