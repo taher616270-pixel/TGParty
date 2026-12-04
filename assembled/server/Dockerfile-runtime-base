@@ -1,4 +1,5 @@
 # Prebuilt TGParty PHP runtime. Built and cached by GitHub Actions; application deploys only pull this image.
+# Runtime image revision: 2026-12-04.
 FROM php:8.3.36-cli AS base
 
 # Runtime packages first, then the -dev packages and the compilers' helpers, then the extensions, then everything that was only needed to build goes away in
