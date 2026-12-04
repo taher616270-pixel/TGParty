@@ -46,7 +46,18 @@ abstract final class SettingsFetcher {
   static void _fire() {
     _timer?.cancel();
     _timer = null;
-    PlaceActions.fire('app.settings', {'op': 'fetch'});
+    // Settings are optional for the first paint. Bound the request and
+    // consume every failure so a missing settings table / offline API cannot
+    // leave an unhandled async error or hold the UI on a loader.
+    unawaited(PlaceActions.run('app.settings', {'op': 'fetch'})
+        .timeout(const Duration(seconds: 12))
+        .then((outcome) {
+          if (!outcome.ok) {
+            debugPrint('[SettingsFetcher] settings unavailable: ${outcome.error ?? 'no response'}');
+          }
+        }).catchError((Object error, StackTrace stack) {
+          debugPrint('[SettingsFetcher] settings request failed: $error');
+        }));
     if (RemoteAppConfig.settingsAnswered) return;
     final last = _attempt >= maxAttempts;
     var wait = firstDelay * (1 << _attempt);
