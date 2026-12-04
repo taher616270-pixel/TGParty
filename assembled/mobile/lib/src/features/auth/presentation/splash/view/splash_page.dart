@@ -18,10 +18,13 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    if (Platform.isAndroid) {
-      ConstantsManager.devicePlatform = StringManager.android;
-    } else if (Platform.isIOS) {
-      ConstantsManager.devicePlatform = StringManager.ios;
+    // Browser builds have no dart:io platform identity.
+    if (!kIsWeb) {
+      if (Platform.isAndroid) {
+        ConstantsManager.devicePlatform = StringManager.android;
+      } else if (Platform.isIOS) {
+        ConstantsManager.devicePlatform = StringManager.ios;
+      }
     }
 
     di<ConfigAppBloc>().add(
