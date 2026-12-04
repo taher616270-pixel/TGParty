@@ -33,6 +33,12 @@ class CacheHelper{
     {
         // Do not permanently cache the pre-migration empty result: a later
         // migration may create settings while this worker/process is alive.
+        // Clear the empty result cached by older builds before the settings table was repaired.
+        $cachedSettings = Cache::get('all_settings');
+        if ($cachedSettings instanceof \\Illuminate\\Support\\Collection && $cachedSettings->isEmpty()) {
+            Cache::forget('all_settings');
+        }
+
         try {
             if (!\App\Support\SchemaProbe::hasTable('settings')) {
                 return collect();
