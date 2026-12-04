@@ -30,6 +30,19 @@ return new class extends Migration
             });
         }
 
+        if (! Schema::hasTable('translation_app_deltas')) {
+            Schema::create('translation_app_deltas', function (Blueprint $table) {
+                $table->engine = 'InnoDB';
+                $table->charset = 'utf8mb4';
+                $table->collation = 'utf8mb4_unicode_ci';
+                $table->string('language_code', 10);
+                $table->unsignedBigInteger('version');
+                $table->mediumText('changes');
+                $table->timestamp('created_at')->nullable();
+                $table->primary(['language_code', 'version']);
+            });
+        }
+
         if (! Schema::hasTable('translation_keys')) {
             Schema::create('translation_keys', function (Blueprint $table) {
                 $table->engine = 'InnoDB';
