@@ -10,14 +10,13 @@ RUN --mount=type=cache,target=/tmp/pear/cache,sharing=locked set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends supervisor procps curl ca-certificates ffmpeg libavcodec-extra default-mysql-client; \
     printf '%s\\n' '[client]' 'ssl=1' '[client-mariadb]' 'disable-ssl-verify-server-cert' > /etc/mysql/conf.d/zz-tgparty-migration-client.cnf; \
-    apt-mark showmanual > /tmp/tgparty-apt-manual; \\
+    apt-mark showmanual > /tmp/tgparty-apt-manual; \
     apt-get install -y --no-install-recommends pkg-config libpng-dev libonig-dev libxml2-dev libzip-dev libssl-dev libicu-dev libjpeg-dev libfreetype6-dev libwebp-dev; \
     pecl channel-update pecl.php.net; \
     pecl install redis-6.3.0; \
     docker-php-ext-enable redis; \
     docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
     docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring exif pcntl bcmath gd zip opcache intl; \
-    apt-mark showmanual > /tmp/tgparty-apt-manual; \
     php -r 'foreach (["gd", "intl", "redis", "pdo_mysql", "zip", "mbstring", "pcntl", "bcmath", "exif", "Zend OPcache"] as $e) { if (! extension_loaded($e)) { fwrite(STDERR, "missing extension $e\\n"); exit(1); } }'
 
 RUN --mount=type=cache,target=/tmp/pear/cache,sharing=locked set -eux; \
