@@ -74,7 +74,9 @@ class SyncingMigrateCommand extends MigrateCommand
             $result = $this->runSync(fn (string $line) => $this->line($line));
         } catch (\Throwable $e) {
             Log::critical('appgo.sync.after_migrate_failed', ['exception' => $e]);
-            $this->components->error('The sync after migrate failed: ' . $e->getMessage() . ' The migrations ARE applied; run `php artisan appgo:sync` and read its output.');
+            $this->components->error('The sync after migrate failed; Octane will not start. Full exception follows:');
+            $this->line($e->__toString());
+            $this->components->error('The migrations ARE applied; inspect the sync failure before retrying.');
 
             return false;
         }
