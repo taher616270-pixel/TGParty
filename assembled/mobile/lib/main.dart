@@ -231,8 +231,14 @@ Future<void> main() async {
                 .fetchAndApplyColors(forceRefresh: true)
                 .timeout(const Duration(seconds: 12), onTimeout: () => false),
           );
-    // A feature that read a colour while registering waited for them (a first start has none yet): they are in now.
-    await DependencyInjectionService.registerDeferred();
+    // Deferred feature startup is best-effort on web: a plugin or optional
+    // feature must never prevent runApp() and leave the browser on a blank page.
+    try {
+      await DependencyInjectionService.registerDeferred();
+    } catch (error, stack) {
+      Methods.printLog('Deferred feature registration failed; continuing to render app: $error');
+      Methods.printLog('$stack');
+    }
     if (!kIsWeb && !booted && !AuthService().isAuthenticated) {
       // /config/settings is closed before sign-in: the language list carries the version.
       unawaited(LanguageCatalog.syncFromList());
