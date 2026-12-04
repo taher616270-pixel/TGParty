@@ -37,6 +37,14 @@ $redisTransportHost = in_array($redisUrlScheme, ['rediss', 'tls'], true)
     : $redisHost;
 $redisDefaultDatabase = $redisUrlDatabase !== '' ? $redisUrlDatabase : '0';
 
+// MySQL SSL policy. DISABLED (the safe compatibility default for providers
+// using self-signed certificates) disables certificate verification.
+// VERIFY_CA / VERIFY_IDENTITY explicitly opt back into certificate validation.
+// Read in config so config:cache and Octane workers use the same resolved value.
+$mysqlSslMode = strtoupper((string) (env('MYSQL_SSL_MODE') ?: env('DB_SSLMODE', 'DISABLED')));
+$mysqlVerifyServerCertificate = in_array($mysqlSslMode, ['VERIFY_CA', 'VERIFY_IDENTITY'], true);
+$mysqlSslCa = $mysqlVerifyServerCertificate ? env('MYSQL_ATTR_SSL_CA') : null;
+
 return [
 
     /*
@@ -99,7 +107,11 @@ return [
             // (OCTANE_WORKERS + OCTANE_TASK_WORKERS) x replicas. Capacity is controlled
             // by sizing the worker count against max_connections on the database server, not through this key.
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                // Honor MYSQL_SSL_MODE first, then DB_SSLMODE. DISABLED avoids
+                // rejecting self-signed provider certificates; verification can
+                // be explicitly enabled with VERIFY_CA or VERIFY_IDENTITY.
+                PDO::MYSQL_ATTR_SSL_CA => $mysqlSslCa,
+                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => $mysqlVerifyServerCertificate,
                 PDO::ATTR_TIMEOUT => env('DB_CONNECTION_TIMEOUT', 10),
                 // ✅ Heartbeat to detect stale connections
                 //
