@@ -1,4 +1,4 @@
-COMMIT: 956b05d68f20a0dab489829cee5256eed7666314 | RESULT: FAILED
+COMMIT: 5302922f1d823cb897ef77678b92063b7284c01b | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -156,10 +156,10 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  1.80M      0                              0100 713.8k 100 713.8k   0      0  1.80M      0                              0100 713.8k 100 713.8k   0      0  1.80M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.01M      0                              0100 713.8k 100 713.8k   0      0  2.01M      0                              0100 713.8k 100 713.8k   0      0  2.01M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0 902.2k      0                              0100 346.9k 100 346.9k   0      0 902.0k      0                              0100 346.9k 100 346.9k   0      0 901.9k      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.16M      0                              0100 346.9k 100 346.9k   0      0  1.16M      0                              0100 346.9k 100 346.9k   0      0  1.16M      0                              0
 Applied web-only utd_media_client compatibility patch: 3 references replaced.
 Compiling lib/main.dart for the Web...                          
