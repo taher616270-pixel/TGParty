@@ -25,7 +25,7 @@ class SyncingMigrateCommand extends MigrateCommand
 
         try {
             $exit = $this->migrate();
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             Log::critical('database.migrate.failed', ['exception' => $e]);
             $this->components->error('Migration failed; Octane will not start. Full exception follows:');
             $this->line($e->__toString());
