@@ -29,5 +29,9 @@ if (in_array('migrations', $names, true)) {
 
 $hasExistingDataOrHistory = $hasApplicationTables || $hasMigrationHistory;
 $schema = $hasExistingDataOrHistory ? 'empty.sql' : 'mysql-schema.sql';
+$mode = $hasApplicationTables && ! $hasMigrationHistory ? 'adopt' : 'normal';
 
-echo base_path('database/schema/' . $schema);
+// The baseline dump contains DROP TABLE statements. It is used only when no
+// application tables or migration history exist; existing data is never
+// passed through that dump.
+echo base_path('database/schema/' . $schema) . ' ' . $mode;
