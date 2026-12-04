@@ -357,7 +357,15 @@ class AppServiceProvider extends ServiceProvider
         // title is unchanged.
         $appName = LocalizedText::fromReader(function (string $code) {
             return Cache::rememberForever("settings.app_title_{$code}", function () use ($code) {
-                return Setting::where('key', "app_title_{$code}")->value('value') ?? '';
+                try {
+                    return Setting::where('key', "app_title_{$code}")->value('value') ?? '';
+                } catch (\Throwable $e) {
+                    if (! \App\Support\Database\MissingTable::matches($e, 'settings')) {
+                        throw $e;
+                    }
+
+                    return '';
+                }
             });
         }) ?? (string) config('app.name', 'App Go');
 
