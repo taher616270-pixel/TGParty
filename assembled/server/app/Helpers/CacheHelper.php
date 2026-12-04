@@ -35,7 +35,8 @@ class CacheHelper{
         // migration may create settings while this worker/process is alive.
         // Clear the empty result cached by older builds before the settings table was repaired.
         $cachedSettings = Cache::get('all_settings');
-        if ($cachedSettings instanceof \Illuminate\Support\Collection && $cachedSettings->isEmpty()) {
+        if (($cachedSettings instanceof \Illuminate\Support\Collection && $cachedSettings->isEmpty())
+            || (is_array($cachedSettings) && $cachedSettings === [])) {
             Cache::forget('all_settings');
         }
 
