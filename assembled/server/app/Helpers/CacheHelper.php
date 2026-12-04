@@ -42,6 +42,8 @@ class CacheHelper{
 
         try {
             if (!\App\Support\SchemaProbe::hasTable('settings')) {
+                Cache::forget('all_settings');
+
                 return collect();
             }
 
