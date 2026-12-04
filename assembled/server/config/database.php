@@ -2,16 +2,36 @@
 
 use Illuminate\Support\Str;
 
-// Prefer the Redis URL injected by EthioDeploy. Keep the individual
-// REDIS_* settings as a fallback for local development and legacy deployments.
-$redisUrl = env('REDIS_URL');
-$redisHost = (string) env('REDIS_HOST', '127.0.0.1');
-if (str_contains($redisHost, '://')) {
-    $parsedRedisHost = parse_url($redisHost, PHP_URL_HOST);
-    if (is_string($parsedRedisHost) && $parsedRedisHost !== '') {
-        $redisHost = $parsedRedisHost;
-    }
+// Parse EthioDeploy's REDIS_URL once, without exposing credentials.
+// Individual REDIS_* variables remain supported as a fallback.
+$redisUrl = (string) env('REDIS_URL', '');
+$redisUrlParts = $redisUrl !== '' ? parse_url($redisUrl) : false;
+
+$redisUrlScheme = is_array($redisUrlParts) ? strtolower((string) ($redisUrlParts['scheme'] ?? 'redis')) : 'redis';
+$redisUrlHost = is_array($redisUrlParts) ? (string) ($redisUrlParts['host'] ?? '') : '';
+$redisUrlPort = is_array($redisUrlParts) ? (int) ($redisUrlParts['port'] ?? 6379) : 6379;
+$redisUrlUser = is_array($redisUrlParts) && isset($redisUrlParts['user'])
+    ? rawurldecode((string) $redisUrlParts['user'])
+    : null;
+$redisUrlPassword = is_array($redisUrlParts) && isset($redisUrlParts['pass'])
+    ? rawurldecode((string) $redisUrlParts['pass'])
+    : null;
+$redisUrlDatabase = is_array($redisUrlParts)
+    ? ltrim((string) ($redisUrlParts['path'] ?? ''), '/')
+    : '';
+
+if (! in_array($redisUrlScheme, ['redis', 'rediss', 'tcp', 'tls'], true)) {
+    throw new RuntimeException('Unsupported REDIS_URL scheme. Use redis:// or rediss://.');
 }
+
+$redisHost = $redisUrlHost !== '' ? $redisUrlHost : (string) env('REDIS_HOST', '127.0.0.1');
+$redisPort = $redisUrlHost !== '' ? $redisUrlPort : (int) env('REDIS_PORT', 6379);
+$redisPassword = $redisUrlPassword ?? env('REDIS_PASSWORD');
+$redisUsername = $redisUrlUser ?? env('REDIS_USERNAME');
+$redisTransportHost = in_array($redisUrlScheme, ['rediss', 'tls'], true)
+    ? 'tls://' . $redisHost
+    : $redisHost;
+$redisDefaultDatabase = $redisUrlDatabase !== '' ? $redisUrlDatabase : '0';
 
 return [
 
@@ -173,11 +193,12 @@ return [
         ],
 
         'default' => [
-            'url' => $redisUrl,
-            'host' => $redisHost,
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_DB', '0'),
+            'url' => null,
+            'host' => $redisTransportHost,
+            'username' => $redisUsername,
+            'password' => $redisPassword,
+            'port' => $redisPort,
+            'database' => env('REDIS_DB', $redisDefaultDatabase),
             'read_timeout' => 2.0,
             'timeout' => 2.0,
             'retry_after' => 5000,
@@ -195,10 +216,11 @@ return [
         // Only the read timeout differs, and it has to stay above every block_for
         // in config/queue.php; QueueBlocksLongerThanItsSocketWaitsTest holds that.
         'queue' => [
-            'url' => $redisUrl,
-            'host' => $redisHost,
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => env('REDIS_PORT', '6379'),
+            'url' => null,
+            'host' => $redisTransportHost,
+            'username' => $redisUsername,
+            'password' => $redisPassword,
+            'port' => $redisPort,
             'database' => env('REDIS_DB', '0'),
             'read_timeout' => (float) env('REDIS_QUEUE_READ_TIMEOUT', 60),
             'timeout' => 2.0,
@@ -206,20 +228,22 @@ return [
         ],
 
         'cache' => [
-            'url' => $redisUrl,
-            'host' => $redisHost,
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => env('REDIS_PORT', '6379'),
+            'url' => null,
+            'host' => $redisTransportHost,
+            'username' => $redisUsername,
+            'password' => $redisPassword,
+            'port' => $redisPort,
             'database' => env('REDIS_CACHE_DB', '1'),
             'read_timeout' => 2.0,
             'timeout' => 2.0,
         ],
 
         'session' => [
-            'url' => $redisUrl,
-            'host' => $redisHost,
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => env('REDIS_PORT', '6379'),
+            'url' => null,
+            'host' => $redisTransportHost,
+            'username' => $redisUsername,
+            'password' => $redisPassword,
+            'port' => $redisPort,
             'database' => env('REDIS_SESSION_DB', '2'),
             'read_timeout' => 2.0,
             'timeout' => 2.0,
