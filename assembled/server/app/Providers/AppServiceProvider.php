@@ -149,7 +149,19 @@ class AppServiceProvider extends ServiceProvider
         // `php artisan migrate` on an existing install ends with the sync of the rows and texts that live in code (appgo:sync).
         // Not a listener on the command events: the console kernel holds the dispatcher it was built with, before the
         // Octane one below replaces it, so a listener on the container's dispatcher never hears the command.
-        $this->app->extend(\Illuminate\Database\Console\Migrations\MigrateCommand::class, fn ($migrate, $app) => new \App\Console\Commands\SyncingMigrateCommand($app['migrator'], $app[\Illuminate\Contracts\Events\Dispatcher::class]));
+        //
+        // The Octane container runs migrations as a startup health gate. Allow that one invocation to use Laravel's
+        // untouched MigrateCommand so a failure can be isolated from AppSync; normal artisan migrate invocations keep
+        // the post-migration sync. Set APPGO_SKIP_SYNCING_MIGRATE=true only for the startup migrate process.
+        if (! filter_var(env('APPGO_SKIP_SYNCING_MIGRATE', false), FILTER_VALIDATE_BOOLEAN)) {
+            $this->app->extend(
+                \Illuminate\Database\Console\Migrations\MigrateCommand::class,
+                fn ($migrate, $app) => new \App\Console\Commands\SyncingMigrateCommand(
+                    $app['migrator'],
+                    $app[\Illuminate\Contracts\Events\Dispatcher::class]
+                )
+            );
+        }
 
         // the Octane event dispatcher replaces the framework's in bootstrap/app.php, before any provider can hold the first one
 
