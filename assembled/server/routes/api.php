@@ -18,12 +18,12 @@ use Illuminate\Support\Facades\Route;
 // cannot be queried; expose only the boolean existence state, never account details.
 Route::get('/health', function () {
     try {
-        $admin = \\Illuminate\\Support\\Facades\\DB::table('admin_users')
+        $admin = \Illuminate\Support\Facades\DB::table('admin_users')
             ->where('type', 'employee')
             ->whereNull('deleted_at')
             ->orderBy('id')
             ->first(['email']);
-    } catch (\\Throwable $e) {
+    } catch (\Throwable $e) {
         $admin = null;
     }
 
