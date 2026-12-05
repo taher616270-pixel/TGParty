@@ -47,7 +47,7 @@ try {
 
     \App\Features\ModuleStatuses::forgetCaches();
     \App\Features\FeatureRegistry::make()->refresh();
-    \App\Admin\Support\PanelMenuGate::forget();
+    \App\Features\PanelMenuGate::forget();
 
     Log::notice('feature.profile.auto_enabled', [
         'installed' => $result['installed'] ?? [],
