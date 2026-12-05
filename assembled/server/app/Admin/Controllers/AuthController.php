@@ -6,6 +6,7 @@ use Admin as GlobalAdmin;
 use App\\Admin\\Controllers\\Concerns\\AuthenticatesPanelStaff;
 use App\\Models\\Admin as ModelsAdmin;
 use Encore\\Admin\\Form;
+use Encore\\Admin\\Layout\\Content;
 use Illuminate\\Http\\Request;
 use Encore\\Admin\\Facades\\Admin;
 use Illuminate\\Support\\Facades\\DB;
