@@ -75,8 +75,8 @@ ENV SWOOLE_LOG_FILE=/dev/stderr
 
 # .env is not in the build context (.dockerignore). Laravel's Dotenv is immutable: a variable already in the process environment is never overwritten from
 # the .env file, so compose's `env_file: .env` still beats these ENV lines, and they apply only when the host's .env says nothing about a key.
-# CACHE_DRIVER is deliberately NOT declared: baking it would move any install whose .env omits it off redis (config/cache.php makes redis the default so
-# Cache::lock() coordinates across every octane worker and the jobs container).
+# CACHE_DRIVER is selected at runtime by octana-supervisor.conf after a bounded Redis reachability probe.
+# A reachable EthioDeploy REDIS_URL/REDIS_HOST uses Redis; an unavailable addon falls back to file storage.
 ENV SESSION_DRIVER=redis
 ENV LOG_LEVEL=error
 
@@ -84,7 +84,7 @@ ENV LOG_LEVEL=error
 # request-reset listeners for as long as the copy stayed behind. Anything the image must pin is an ENV instruction; DockerfilesDoNotOverwriteConfigTest
 # fails a COPY into /app/config.
 
-ENV PORT=3000
+# EthioDeploy injects PORT=3000 and HOSTNAME=0.0.0.0 at runtime. Keep 3000 as the local fallback.
 EXPOSE 3000
 
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
