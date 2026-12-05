@@ -100,7 +100,24 @@ final class EmailPasswordLogin implements LoginMethod
         $email = mb_strtolower(trim((string) ($fields['email'] ?? '')));
         $password = (string) ($fields['password'] ?? '');
 
-        $user = $email === '' ? null : User::withTrashed()->where('email', $email)->first();
+        // Legacy accounts may contain mixed-case or surrounding whitespace from older builds.
+        // Resolve the same normalized address the app sends; if duplicate legacy rows collide,
+        // fail closed instead of signing into an arbitrary account.
+        $matches = $email === ''
+            ? collect()
+            : User::withTrashed()
+                ->whereRaw('LOWER(TRIM(email)) = ?', [$email])
+                ->limit(2)
+                ->get();
+
+        if ($matches->count() > 1) {
+            \\Log::warning('Email login refused: normalized email matches multiple user rows', [
+                'email_hash' => hash('sha256', $email),
+                'matched_rows' => $matches->count(),
+            ]);
+        }
+
+        $user = $matches->count() === 1 ? $matches->first() : null;
 
         $stored = $user !== null && is_string($user->password) && $user->password !== '' ? $user->password : self::DUMMY_HASH;
 
