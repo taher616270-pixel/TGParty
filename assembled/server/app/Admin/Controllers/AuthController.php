@@ -1,22 +1,22 @@
 <?php
 
-namespace App\\Admin\\Controllers;
+namespace App\Admin\Controllers;
 
 use Admin as GlobalAdmin;
-use App\\Admin\\Controllers\\Concerns\\AuthenticatesPanelStaff;
-use App\\Models\\Admin as ModelsAdmin;
-use Encore\\Admin\\Form;
-use Encore\\Admin\\Layout\\Content;
-use Illuminate\\Http\\Request;
-use Encore\\Admin\\Facades\\Admin;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\MessageBag;
-use Illuminate\\Support\\Facades\\Auth;
-use Illuminate\\Support\\Facades\\Hash;
-use Illuminate\\Support\\Facades\\Log;
-use Illuminate\\Support\\Str;
-use App\\Models\\Language;
-use Encore\\Admin\\Controllers\\AuthController as BaseAuthController;
+use App\Admin\Controllers\Concerns\AuthenticatesPanelStaff;
+use App\Models\Admin as ModelsAdmin;
+use Encore\Admin\Form;
+use Encore\Admin\Layout\Content;
+use Illuminate\Http\Request;
+use Encore\Admin\Facades\Admin;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use App\Models\Language;
+use Encore\Admin\Controllers\AuthController as BaseAuthController;
 
 class AuthController extends BaseAuthController
 {
@@ -27,21 +27,21 @@ class AuthController extends BaseAuthController
     public function putSetting()
     {
         $user = Admin::user();
-        $refusal = \\App\\Support\\CurrentPasswordAttempts::refusal($user->getAuthIdentifier(), (string) session()->getId(), request('current_password'), $user->getAuthPassword(), trans('admin.password_incorrect'));
+        $refusal = \App\Support\CurrentPasswordAttempts::refusal($user->getAuthIdentifier(), (string) session()->getId(), request('current_password'), $user->getAuthPassword(), trans('admin.password_incorrect'));
         if ($refusal !== null) {
             return back()->withInput()->withErrors(['current_password' => $refusal]);
         }
 
-        $passwordChanges = \\App\\Admin\\Fields\\Password::changes(request('password'), $user->getAuthPassword());
+        $passwordChanges = \App\Admin\Fields\Password::changes(request('password'), $user->getAuthPassword());
         $userId = $user->getAuthIdentifier();
         $hashBefore = $user->getAuthPassword();
         $emailBefore = (string) $user->email;
         $response = parent::putSetting();
 
         if ($passwordChanges) {
-            \\App\\Support\\PanelSessionBinding::endOtherSessionsIfThePasswordChanged($userId, $hashBefore);
+            \App\Support\PanelSessionBinding::endOtherSessionsIfThePasswordChanged($userId, $hashBefore);
         }
-        \\App\\Support\\PanelSessionBinding::endOtherSessionsIfTheEmailChanged($userId, $emailBefore);
+        \App\Support\PanelSessionBinding::endOtherSessionsIfTheEmailChanged($userId, $emailBefore);
         return $response;
     }
 
@@ -113,7 +113,7 @@ class AuthController extends BaseAuthController
     public function getSetting(Content $content)
     {
         $form = $this->settingForm();
-        $form->tools(function (Form\\Tools $tools) {
+        $form->tools(function (Form\Tools $tools) {
             $tools->disableList();
             $tools->disableDelete();
             $tools->disableView();
@@ -123,7 +123,7 @@ class AuthController extends BaseAuthController
 
     protected function settingForm()
     {
-        $form = \\App\\Admin\\Fields\\Password::settingsForm();
+        $form = \App\Admin\Fields\Password::settingsForm();
         $form->password('current_password', __('current password'))->rules('required');
         $form->setAction(admin_url('auth/setting'));
         $form->ignore(['password_confirmation', 'current_password']);
