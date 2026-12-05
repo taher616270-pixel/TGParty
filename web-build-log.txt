@@ -1,4 +1,4 @@
-COMMIT: a7bc7496027ceb8b6ef3068691919cd2d56460ad | RESULT: SUCCESS
+COMMIT: 5e076831521d70700b415b5b882aa6693f6b1451 | RESULT: SUCCESS
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -71,7 +71,7 @@ Downloading packages...
   firebase_messaging 16.7.1 (17.1.0 available)
   firebase_messaging_platform_interface 4.10.0 (4.12.0 available)
   firebase_messaging_web 4.2.5 (4.4.0 available)
-  flutter_contacts 1.1.9+2 (2.6.0 available)
+  flutter_contacts 1.1.9+2 (2.6.1 available)
   flutter_lints 3.0.2 (6.0.0 available)
   flutter_local_notifications 18.0.1 (23.0.4 available)
   flutter_local_notifications_linux 5.0.0 (9.0.0 available)
@@ -156,11 +156,11 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  3.74M      0                              0100 713.8k 100 713.8k   0      0  3.74M      0                              0100 713.8k 100 713.8k   0      0  3.74M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.80M      0                              0100 713.8k 100 713.8k   0      0  2.80M      0                              0100 713.8k 100 713.8k   0      0  2.80M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.80M      0                              0100 346.9k 100 346.9k   0      0  1.80M      0                              0100 346.9k 100 346.9k   0      0  1.80M      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.28M      0                              0100 346.9k 100 346.9k   0      0  1.28M      0                              0100 346.9k 100 346.9k   0      0  1.28M      0                              0
 PUB_CACHE_DIR=/home/runner/.pub-cache
 UTD_SOURCE_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.0/lib/src/utdm_client.dart
 UTD_PATCHED_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.0/lib/src/utdm_client.dart references_replaced=3
@@ -186,63 +186,109 @@ Consider addressing these issues to enable wasm builds. See docs for more info: 
 Use --no-wasm-dry-run to disable these warnings.
 Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons), but found (MaterialIcons). This usually means you are referring to font families in an IconData class but not including them in the assets section of your pubspec.yaml, are missing the package that would include them, or are missing "uses-material-design: true".
 Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 40580 bytes (97.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
-Compiling lib/main.dart for the Web...                             76.2s
+Compiling lib/main.dart for the Web...                             95.5s
 ✓ Built build/web
 === BUILD URL CHECK ===
 API_BASE_URL_FOUND=YES
 === BOOT ENDPOINT: /api/colors/v2 ===
-HTTP/2 200 
-date: Sat, 05 Dec 2026 03:59:03 GMT
-content-type: application/json
-access-control-allow-credentials: true
-access-control-allow-origin: https://tgparty-web.pages.dev
-cache-control: no-cache, private
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-permissions-policy: camera=(), microphone=(), geolocation=()
-referrer-policy: strict-origin-when-cross-origin
-server: cloudflare
-strict-transport-security: max-age=31536000; includeSubDomains
-x-content-type-options: nosniff
+HTTP/2 504 
+date: Sat, 05 Dec 2026 05:17:59 GMT
+content-type: text/plain; charset=UTF-8
+content-length: 16
+cache-control: private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+expires: Thu, 01 Jan 1970 00:00:01 GMT
+referrer-policy: same-origin
 x-frame-options: SAMEORIGIN
-x-ratelimit-limit: 90
-x-ratelimit-remaining: 89
-x-request-id: 8f8dec12-ef40-4206-985f-54dfcf4c1aae
-x-xss-protection: 1; mode=block
-cf-cache-status: DYNAMIC
-vary: accept-encoding
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=hHL003E3bViYFdCXpKlBuN8vkBwKWiMwk%2BEgl9CvM3EZghHl8wixum%2Fq6udX1OoFBAtE98vHFojbSDW8XsKGN9mNMFFnEGYkdJmkkCK8iop%2BSUyS7JGbnv4BAmPCJphRvaMEOLzjJp1e4Q%3D%3D"}]}
-cf-ray: a65022c17ac1fca8-ORD
+server: cloudflare
+cf-ray: a65095aec93c50b7-SEA
 alt-svc: h3=":443"; ma=86400
 
-{"success":true,"message":"","data":{"palette":{"version":"0","light":{"background":"#F6F8FC","background_alt":"#F6F8FC","background_end":"#F6F8FC","card":"#FFFFFF","surface_alt":"#EDF1FB","field":"#FFFFFF","border":"#DADBDE","border_strong":"#858890","text":"#0B1020","text_secondary":"#545863","icon":"#0B1020","on_primary":"#FFFFFF","on_dark":"#FFFFFF","primary":"#047857","secondary":"#1D4ED8","tertiary":"#007C59","header":"#FFFFFF","header_band":"#FFFFFF","on_header":"#0B1020","nav_background":"#FFFFFF","nav_active":"#047857","nav_inactive":"#91939B","danger":"#C31313","danger_ink":"#C31313","success":"#44A911","success_ink":"#327D0D","warning":"#C36B13","info":"#1D4ED8","message_read_tick":"#82C8FA","alert_strip":"#A2063A","checkbox":"#047857","checkbox_check":"#FFFFFF","gold":"#FDD14F","gold_deep":"#EDA20D","signal":"#F84F49","amber":"#FBE58E","amber_deep":"#F49F0B","orange":"#F98F39","orange_deep":"#F76917","scrim":"#660F172E","cover_glass":"#590F172E","glow_1":"#047857","glow_2":"#1D4ED8","glow_3":"#007C59","backdrop_top":"#1A274D","backdrop_bottom":"#0F172E","avatar_placeholder":"#BBBCC1","avatar_initials_1":"#138665","avatar_initials_2":"#173BA1","avatar_initials_3":"#3517A1","avatar_initials_4":"#A11780","avatar_initials_5":"#A11785","avatar_initials_6":"#468413","avatar_initials_7":"#468413","avatar_initials_8":"#13882F","shimmer_base":"#E2E2E4","shimmer_highlight":"#F5F5F6","primary_edge":"#047857"},"dark":{"background":"#0B1221","background_alt":"#0D1628","background_end":"#1B2641","card":"#101B30","surface_alt":"#15233F","field":"#15233F","border":"#1C2F54","border_strong":"#7B8393","text":"#E5EAF5","text_secondary":"#A5ACBA","icon":"#E5EAF5","on_primary":"#0B1221","on_dark":"#FFFFFF","primary":"#06A779","secondary":"#6D8EEB","tertiary":"#00AD7C","header":"#0B1221","header_band":"#0B1221","on_header":"#E5EAF5","nav_background":"#0D1628","nav_active":"#06A779","nav_inactive":"#6E7584","danger":"#EB2E2E","danger_ink":"#EF5656","success":"#6DEB2E","success_ink":"#6DEB2E","warning":"#EB8C2E","info":"#6D8EEB","message_read_tick":"#05497A","alert_strip":"#CC0949","checkbox":"#06A779","checkbox_check":"#0B1221","gold":"#FDD14F","gold_deep":"#ECA20D","signal":"#F84F4A","amber":"#FBE58E","amber_deep":"#F49F0B","orange":"#F98F39","orange_deep":"#F76917","scrim":"#660F172E","cover_glass":"#590F172E","glow_1":"#047857","glow_2":"#1D4ED8","glow_3":"#007C59","backdrop_top":"#1A274D","backdrop_bottom":"#0F172E","avatar_placeholder":"#4C5567","avatar_initials_1":"#138665","avatar_initials_2":"#173BA1","avatar_initials_3":"#3417A1","avatar_initials_4":"#A11780","avatar_initials_5":"#A11785","avatar_initials_6":"#468413","avatar_initials_7":"#468413","avatar_initials_8":"#13882F","shimmer_base":"#2E384C","shimmer_highlight":"#434D5F","primary_edge":"#06A779"}},"primary_color":"#047857","secondary_color":"#1D4ED8","background":{"value":"#F6F8FC","type":"color"},"regions":{"body":{"type":"color","colors":["#F6F8FC"],"image":"","direction":"vertical","reverse":false},"nav":{"type":"color","colors":["#FFFFFF"],"image":"","direction":"vertical","reverse":false}},"nav_icons":[{"active":"","inactive":""},{"active":"","inactive":""},{"active":"","inactive":""},{"active":"","inactive":""},{"active":"","inactive":""},{"active":"","inactive":""},{"active":"","inactive":""}],"bottom_nav":{"bottom_color":"#FFFFFF","active_color":"#047857","inactive_color":"#91939B"},"text_header_color":"#0B1020","button_text_color":"#FFFFFF","text_primary_color":"#0B1020","text_secondary_color":"#545863","icon_color":"#0B1020","card_color":"#FFFFFF","app_primary_color_grad":{"type":"solid","colors":["#047857"]},"text_header_color_grad":{"type":"solid","colors":["#0B1020"]},"button_text_color_grad":{"type":"solid","colors":["#FFFFFF"]},"text_primary_color_grad":{"type":"solid","colors":["#0B1020"]},"text_secondary_color_grad":{"type":"solid","colors":["#545863"]},"icon_color_grad":{"type":"solid","colors":["#0B1020"]},"card_color_grad":{"type":"solid","colors":["#FFFFFF"]}},"paginates":null}
-HTTP_STATUS_https://tgparty.ethiodeploy.app/api/colors/v2=200
+error code: 504
+
+HTTP_STATUS_https://tgparty.ethiodeploy.app/api/colors/v2=504
 CURL_EXIT_colors_v2=0
-CORS_ALLOW_ORIGIN_colors_v2=PRESENT
+CORS_ALLOW_ORIGIN_colors_v2=MISSING
 === BOOT ENDPOINT: /api/i18n/languages ===
-HTTP/2 200 
-date: Sat, 05 Dec 2026 03:59:03 GMT
-content-type: application/json
-access-control-allow-credentials: true
-access-control-allow-origin: https://tgparty-web.pages.dev
-cache-control: max-age=60, public
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-permissions-policy: camera=(), microphone=(), geolocation=()
-referrer-policy: strict-origin-when-cross-origin
-server: cloudflare
-strict-transport-security: max-age=31536000; includeSubDomains
-x-content-type-options: nosniff
-x-frame-options: SAMEORIGIN
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 59
-x-request-id: 318146de-c678-4843-892d-74c11f7f7640
-x-xss-protection: 1; mode=block
+HTTP/2 503 
+date: Sat, 05 Dec 2026 05:18:37 GMT
+content-type: text/html; charset=utf-8
 cf-cache-status: DYNAMIC
-vary: accept-encoding
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=1WXonM14tfjEUSzwvr%2BtyLtOU5T7r6G5JdNoh0c0AU6FqMbtUOkvGCBddUE4B2uS8xNndx93LbIEvRh5X09qPiPm4%2FdFq0WBla55TButM0FzyxCaMKWdnO3LDfv0DtGWcItflBXmMQqXwg%3D%3D"}]}
-cf-ray: a65022cc1cc3132d-ORD
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=CVl5EvQOyI2r14Z51CLWIhUtWRzYllc9qMQVBqtQmR8WwVgUVdoECjaDcuBIox4sDKXmdfLhF9YJFelJLxSk7s3xyZNBF8Fnmjs%2B4d3u%2Ff6YoZVpeMbCnsAT2enCQBREOyulOhXKEQKwzA%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a650966e6aa66949-SEA
 alt-svc: h3=":443"; ma=86400
 
-[{"code":"en","name":"English","native_name":"English","direction":"LTR","is_default":true,"bundle_version":1,"translated_percent":100},{"code":"ar","name":"Arabic","native_name":"\u0627\u0644\u0639\u0631\u0628\u064a\u0629","direction":"RTL","is_default":false,"bundle_version":2,"translated_percent":99.2}]
-HTTP_STATUS_https://tgparty.ethiodeploy.app/api/i18n/languages=200
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="3">
+<title>Waking up…</title>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .dot {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: #0284c7;
+  }
+  .dot::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 9999px;
+    background: #0284c7;
+    animation: pulse 1.6s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.6); opacity: 0.55; }
+    100% { transform: scale(2.8); opacity: 0; }
+  }
+  h1 {
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0;
+  }
+  p {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.48);
+    margin: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="dot"></div>
+    <h1>Waking up your deployment</h1>
+    <p>This page will refresh automatically&hellip;</p>
+  </div>
+</body>
+</html>
+HTTP_STATUS_https://tgparty.ethiodeploy.app/api/i18n/languages=503
 CURL_EXIT_i18n_languages=0
-CORS_ALLOW_ORIGIN_i18n_languages=PRESENT
+CORS_ALLOW_ORIGIN_i18n_languages=MISSING
