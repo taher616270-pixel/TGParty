@@ -22,8 +22,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 $statusesFile = (string) config('modules.activators.file.statuses-file', base_path('modules_statuses.json'));
-$installer = app(\\App\\Features\\FeatureInstaller::class, [
-    'modulesPath' => \\App\\Features\\ModulesPath::get(),
+$installer = app(\App\Features\FeatureInstaller::class, [
+    'modulesPath' => \App\Features\ModulesPath::get(),
     'statusesFile' => $statusesFile,
 ]);
 
@@ -38,8 +38,8 @@ try {
         return $installer->apply($plan);
     });
 
-    if (\\Illuminate\\Support\\Facades\\Schema::hasTable('app_features')) {
-        \\Illuminate\\Support\\Facades\\DB::table('app_features')->where('slug', 'profile')->update([
+    if (\Illuminate\Support\Facades\Schema::hasTable('app_features')) {
+        \Illuminate\Support\Facades\DB::table('app_features')->where('slug', 'profile')->update([
             'status' => 1,
             'updated_at' => now(),
         ]);
@@ -49,13 +49,13 @@ try {
     \App\Features\FeatureRegistry::make()->refresh();
     \App\Features\PanelMenuGate::forget();
 
-    \\Illuminate\\Support\\Facades\\Log::notice('feature.profile.auto_enabled', [
+    \Illuminate\Support\Facades\Log::notice('feature.profile.auto_enabled', [
         'installed' => $result['installed'] ?? [],
         'migrated' => $result['migrated'] ?? [],
     ]);
     fwrite(STDOUT, "[startup] Profile feature is enabled and its admin-panel registrations are ready.\n");
 } catch (Throwable $e) {
-    \\Illuminate\\Support\\Facades\\Log::critical('feature.profile.auto_enable_failed', [
+    \Illuminate\Support\Facades\Log::critical('feature.profile.auto_enable_failed', [
         'exception' => get_class($e),
         'reason' => mb_substr($e->getMessage(), 0, 1200),
     ]);
