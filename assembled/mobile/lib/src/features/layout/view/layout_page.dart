@@ -54,12 +54,12 @@ class _LayoutPageState extends State<LayoutPage>
     di<LayoutBloc>().add(SelectNavTabEvent(start.id));
 
     // dart:io Platform is unavailable in Flutter Web.
-    if (!kIsWeb) {
-      if (Platform.isAndroid) {
-        ConstantsManager.devicePlatform = StringManager.android;
-      } else if (Platform.isIOS) {
-        ConstantsManager.devicePlatform = StringManager.ios;
-      }
+    if (kIsWeb) {
+      ConstantsManager.devicePlatform = StringManager.web;
+    } else if (Platform.isAndroid) {
+      ConstantsManager.devicePlatform = StringManager.android;
+    } else if (Platform.isIOS) {
+      ConstantsManager.devicePlatform = StringManager.ios;
     }
 
     // Phase 1: Critical data needed immediately
