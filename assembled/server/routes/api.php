@@ -14,9 +14,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
-// HAProxy health check endpoint — must be outside throttle middleware
+// HAProxy health check endpoint. Keep HTTP liveness successful even if the admin table
+// cannot be queried; expose only the boolean existence state, never account details.
 Route::get('/health', function () {
-    return response('ok', 200);
+    try {
+        $adminExists = \\Illuminate\\Support\\Facades\\DB::table('admin_users')->exists();
+    } catch (\\Throwable $e) {
+        $adminExists = false;
+    }
+
+    return response()->json([
+        'status' => 'ok',
+        'admin_exists' => $adminExists,
+    ], 200);
 })->withoutMiddleware(['throttle:api', 'throttle']);
 Route::prefix(config('app.api_prefix'))->group(function () {
     Route::prefix('config')->group(function () {
