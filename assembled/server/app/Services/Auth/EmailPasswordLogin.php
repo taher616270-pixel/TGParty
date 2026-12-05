@@ -111,7 +111,7 @@ final class EmailPasswordLogin implements LoginMethod
                 ->get();
 
         if ($matches->count() > 1) {
-            \\Log::warning('Email login refused: normalized email matches multiple user rows', [
+            \Log::warning('Email login refused: normalized email matches multiple user rows', [
                 'email_hash' => hash('sha256', $email),
                 'matched_rows' => $matches->count(),
             ]);
