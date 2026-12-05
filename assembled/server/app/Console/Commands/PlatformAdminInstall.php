@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use Database\\Seeders\\PlatformAdminSeeder;
-use Illuminate\\Console\\Command;
-use Illuminate\\Support\\Facades\\DB;
+use Database\Seeders\PlatformAdminSeeder;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
@@ -54,7 +54,7 @@ class PlatformAdminInstall extends Command
                 ->first(['id', 'email', 'type']);
 
             if ($created === null) {
-                throw new \\RuntimeException('PlatformAdminSeeder finished but no active employee account exists in admin_users.');
+                throw new \RuntimeException('PlatformAdminSeeder finished but no active employee account exists in admin_users.');
             }
 
             $email = (string) ($created->email ?? 'unknown');
