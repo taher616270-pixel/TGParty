@@ -84,8 +84,7 @@ ENV LOG_LEVEL=error
 # request-reset listeners for as long as the copy stayed behind. Anything the image must pin is an ENV instruction; DockerfilesDoNotOverwriteConfigTest
 # fails a COPY into /app/config.
 
-# EthioDeploy supplies PORT at runtime. 8000 is the safe local/default port when it does not.
-ENV PORT=8000
-EXPOSE 8000
+# EthioDeploy injects PORT=3000 and HOSTNAME=0.0.0.0 at runtime. Keep 3000 as the local fallback.
+EXPOSE 3000
 
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
