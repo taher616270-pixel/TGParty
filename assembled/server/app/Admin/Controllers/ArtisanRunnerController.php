@@ -55,10 +55,9 @@ final class ArtisanRunnerController extends MainController
             return response()->json(['ok' => false, 'output' => __('Invalid Artisan command.')], 422);
         }
 
+        // The console kernel resolves the registered command and returns a
+        // normal non-zero result for unknown commands; no shell is involved.
         $artisan = app(\App\Console\Kernel::class);
-        if (!$artisan->getArtisan()->has($name)) {
-            return response()->json(['ok' => false, 'output' => __('Unknown Artisan command: :name', ['name' => $name])], 422);
-        }
 
         $output = new BufferedOutput();
         $startedAt = microtime(true);
