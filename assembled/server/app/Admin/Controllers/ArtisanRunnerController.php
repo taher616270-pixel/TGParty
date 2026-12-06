@@ -56,7 +56,7 @@ final class ArtisanRunnerController extends MainController
         }
 
         $artisan = app(\App\Console\Kernel::class);
-        if (!$artisan->all() || !$artisan->has($name)) {
+        if (!$artisan->getArtisan()->has($name)) {
             return response()->json(['ok' => false, 'output' => __('Unknown Artisan command: :name', ['name' => $name])], 422);
         }
 
