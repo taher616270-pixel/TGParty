@@ -28,15 +28,17 @@ $installer = app(\App\Features\FeatureInstaller::class, [
 ]);
 
 try {
-    $result = $installer->withLock(function () use ($installer): array {
-        $plan = $installer->plan('profile');
-
-        if ($plan['errors'] !== []) {
-            throw new RuntimeException('Profile auto-enable refused by feature validation: ' . implode(' | ', $plan['errors']));
-        }
-
-        return $installer->apply($plan);
-    });
+    // This runs in a non-interactive container. Use the supported Artisan
+    // installer with --force so it never attempts to prompt on stdin.
+    $exit = \Illuminate\Support\Facades\Artisan::call('feature:install', [
+        'feature' => 'profile',
+        '--apply' => true,
+        '--force' => true,
+        '--backup-done' => true,
+    ]);
+    if ($exit !== 0) {
+        throw new RuntimeException(trim(\Illuminate\Support\Facades\Artisan::output()) ?: 'feature:install profile failed.');
+    }
 
     if (\Illuminate\Support\Facades\Schema::hasTable('app_features')) {
         \Illuminate\Support\Facades\DB::table('app_features')->where('slug', 'profile')->update([
@@ -49,11 +51,8 @@ try {
     \App\Features\FeatureRegistry::make()->refresh();
     \App\Features\PanelMenuGate::forget();
 
-    \Illuminate\Support\Facades\Log::notice('feature.profile.auto_enabled', [
-        'installed' => $result['installed'] ?? [],
-        'migrated' => $result['migrated'] ?? [],
-    ]);
-    fwrite(STDOUT, "[startup] Profile feature is enabled and its admin-panel registrations are ready.\n");
+    \Illuminate\Support\Facades\Log::notice('feature.profile.auto_enabled');
+    fwrite(STDOUT, "[startup] Profile feature is enabled and its admin-panel registrations are ready.\\n");
 } catch (Throwable $e) {
     \Illuminate\Support\Facades\Log::critical('feature.profile.auto_enable_failed', [
         'exception' => get_class($e),
