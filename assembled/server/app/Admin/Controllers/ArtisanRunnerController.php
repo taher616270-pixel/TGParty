@@ -49,6 +49,13 @@ final class ArtisanRunnerController extends MainController
             return response()->json(['ok' => false, 'output' => __('Enter one Artisan command.')], 422);
         }
 
+        // This authenticated admin-panel runner has no interactive terminal.
+        // Submitting an explicit feature install is the admin's confirmation.
+        if (preg_match('/^feature:install\\s+.+\\s--apply(?:\\s|$)/', $command)
+            && ! preg_match('/(?:^|\\s)--force(?:\\s|$)/', $command)) {
+            $command .= ' --force';
+        }
+
         $input = new StringInput($command);
         $name = $input->getFirstArgument();
         if (!is_string($name) || $name === '') {
