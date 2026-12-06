@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\\Admin\\Controllers;
+namespace App\Admin\Controllers;
 
-use App\\Admin\\Controllers\\MainController;
-use Encore\\Admin\\Facades\\Admin;
-use Encore\\Admin\\Layout\\Content;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Log;
-use Symfony\\Component\\Console\\Input\\StringInput;
-use Symfony\\Component\\Console\\Output\\BufferedOutput;
+use App\Admin\Controllers\MainController;
+use Encore\Admin\Facades\Admin;
+use Encore\Admin\Layout\Content;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\Console\Input\StringInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Throwable;
 
 /**
@@ -42,10 +42,10 @@ final class ArtisanRunnerController extends MainController
         ]);
 
         $command = trim($data['command']);
-        $command = preg_replace('/^php\\s+artisan\\s+/i', '', $command);
-        $command = preg_replace('/^artisan\\s+/i', '', $command);
+        $command = preg_replace('/^php\s+artisan\s+/i', '', $command);
+        $command = preg_replace('/^artisan\s+/i', '', $command);
 
-        if ($command === '' || preg_match('/[\\r\\n\\x00]/', $command)) {
+        if ($command === '' || preg_match('/[\r\n\x00]/', $command)) {
             return response()->json(['ok' => false, 'output' => __('Enter one Artisan command.')], 422);
         }
 
@@ -55,7 +55,7 @@ final class ArtisanRunnerController extends MainController
             return response()->json(['ok' => false, 'output' => __('Invalid Artisan command.')], 422);
         }
 
-        $artisan = app(\\App\\Console\\Kernel::class);
+        $artisan = app(\App\Console\Kernel::class);
         if (!$artisan->all() || !$artisan->has($name)) {
             return response()->json(['ok' => false, 'output' => __('Unknown Artisan command: :name', ['name' => $name])], 422);
         }
