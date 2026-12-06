@@ -19,7 +19,7 @@
 
 <div dir="{{ $dir }}">
 
-    @if (\\Encore\\Admin\\Facades\\Admin::user() && (method_exists(\\Encore\\Admin\\Facades\\Admin::user(), 'isPlatformAdmin') ? \\Encore\\Admin\\Facades\\Admin::user()->isPlatformAdmin() : \\Encore\\Admin\\Facades\\Admin::user()->can('*')))
+    @if (\Encore\Admin\Facades\Admin::user() && (method_exists(\Encore\Admin\Facades\Admin::user(), 'isPlatformAdmin') ? \Encore\Admin\Facades\Admin::user()->isPlatformAdmin() : \Encore\Admin\Facades\Admin::user()->can('*')))
         <div class="text-right" style="margin-bottom:12px">
             <a class="btn btn-primary" href="{{ admin_url('artisan-runner') }}">
                 <i class="fa fa-terminal"></i> {{ __('Server Artisan Console') }}
