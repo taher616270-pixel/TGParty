@@ -55,9 +55,9 @@
         }).then(function (data) {
             output.textContent = (data.ok ? 'SUCCESS' : 'FAILED') +
                 (data.exit_code === undefined ? '' : ' (exit ' + data.exit_code + ')') +
-                '\\n\\n' + (data.output || '');
+                '\n\n' + (data.output || '');
         }).catch(function (error) {
-            output.textContent = 'REQUEST FAILED\\n' + error.message;
+            output.textContent = 'REQUEST FAILED\n' + error.message;
         }).finally(function () {
             button.disabled = false;
         });
