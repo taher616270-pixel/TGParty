@@ -1,0 +1,25 @@
+name: Validate PHP runtime base image
+
+on:
+  pull_request:
+    paths:
+      - "assembled/server/Dockerfile-runtime-base"
+      - ".github/workflows/validate-php-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build runtime image (Dockerfile verifies timeout)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./assembled/server
+          file: ./assembled/server/Dockerfile-runtime-base
+          push: false
