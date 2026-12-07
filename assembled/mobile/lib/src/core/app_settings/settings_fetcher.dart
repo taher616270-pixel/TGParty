@@ -33,10 +33,11 @@ abstract final class SettingsFetcher {
   static int _attempt = 0;
   static StreamSubscription<bool>? _network;
 
-  /// Signed out: nothing is asked (the route needs the token). Fires the request now (a new start: the attempts count from zero) and
-  /// arms the retries.
+  /// Starts a bounded fetch cycle even when the token cache is not ready yet.
+  /// The settings route is authenticated, so _fire sends only after a token
+  /// appears; the retry timer still runs meanwhile and eventually exposes the
+  /// retry state instead of leaving the chat tab loading forever.
   static void request() {
-    if (!AuthService().isAuthenticated) return;
     _attempt = 0;
     _exhausted.value = false;
     _bindNetwork();
@@ -49,15 +50,19 @@ abstract final class SettingsFetcher {
     // Settings are optional for the first paint. Bound the request and
     // consume every failure so a missing settings table / offline API cannot
     // leave an unhandled async error or hold the UI on a loader.
-    unawaited(PlaceActions.run('app.settings', {'op': 'fetch'})
-        .timeout(const Duration(seconds: 12))
-        .then((outcome) {
-          if (!outcome.ok) {
-            debugPrint('[SettingsFetcher] settings unavailable: ${outcome.error ?? 'no response'}');
-          }
-        }).catchError((Object error, StackTrace stack) {
-          debugPrint('[SettingsFetcher] settings request failed: $error');
-        }));
+    if (AuthService().isAuthenticated) {
+      unawaited(PlaceActions.run('app.settings', {'op': 'fetch'})
+          .timeout(const Duration(seconds: 12))
+          .then((outcome) {
+            if (!outcome.ok) {
+              debugPrint('[SettingsFetcher] settings unavailable: ${outcome.error ?? 'no response'}');
+            }
+          }).catchError((Object error, StackTrace stack) {
+            debugPrint('[SettingsFetcher] settings request failed: $error');
+          }));
+    } else {
+      debugPrint('[SettingsFetcher] waiting for the authenticated session token');
+    }
     if (RemoteAppConfig.settingsAnswered) return;
     final last = _attempt >= maxAttempts;
     var wait = firstDelay * (1 << _attempt);
@@ -65,7 +70,7 @@ abstract final class SettingsFetcher {
     if (!last) _attempt++;
     _timer = Timer(wait, () {
       _timer = null;
-      if (RemoteAppConfig.settingsAnswered || !AuthService().isAuthenticated) return;
+      if (RemoteAppConfig.settingsAnswered) return;
       if (last) {
         _exhausted.value = true;
         return;
