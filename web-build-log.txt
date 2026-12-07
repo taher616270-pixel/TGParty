@@ -1,4 +1,4 @@
-COMMIT: d6ab0b889864a90501a87356d7ee9a1f264a5267 | RESULT: FAILED
+COMMIT: b1cdd6d7702f826d92b5b471a432241ea6af7121 | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -159,11 +159,11 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  1.57M      0                              0100 713.8k 100 713.8k   0      0  1.57M      0                              0100 713.8k 100 713.8k   0      0  1.57M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.54M      0                              0100 713.8k 100 713.8k   0      0  2.54M      0                              0100 713.8k 100 713.8k   0      0  2.54M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0 635.4k      0                              0100 346.9k 100 346.9k   0      0 635.3k      0                              0100 346.9k 100 346.9k   0      0 635.3k      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0 533.2k      0                              0100 346.9k 100 346.9k   0      0 533.1k      0                              0100 346.9k 100 346.9k   0      0 533.1k      0                              0
 PUB_CACHE_DIR=/home/runner/.pub-cache
 UTD_SOURCE_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.0/lib/src/utdm_client.dart
 UTD_PATCHED_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.0/lib/src/utdm_client.dart references_replaced=3
@@ -171,3 +171,19 @@ UTD_SOURCE_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.1/l
 UTD_PATCHED_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.1/lib/src/utdm_client.dart references_replaced=3
 UTD_WEB_PATCH_OK=YES references_replaced=6
 Compiling lib/main.dart for the Web...                          
+Wasm dry run findings:
+Found incompatibilities with WebAssembly.
+
+package:flutter_secure_storage_web/flutter_secure_storage_web.dart 5:1 - dart:html unsupported (0)
+package:flutter_secure_storage_web/flutter_secure_storage_web.dart 6:1 - dart:js_util unsupported (15)
+package:get_thumbnail_video/video_thumbnail_web.dart 2:1 - dart:html unsupported (0)
+package:on_audio_query_web/on_audio_query_web.dart 20:1 - dart:html unsupported (0)
+package:platform_device_id_web/platform_device_id_web.dart 6:1 - dart:html unsupported (0)
+package:flutter_secure_storage_web/src/subtle.dart 21:1 - dart:html unsupported (0)
+package:flutter_secure_storage_web/src/subtle.dart 22:1 - dart:js_util unsupported (15)
+package:flutter_secure_storage_web/src/subtle.dart 26:1 - package:js/js.dart unsupported (14)
+package:on_audio_query_web/src/extensions/format_extension.dart 3:1 - dart:html unsupported (0)
+
+Consider addressing these issues to enable wasm builds. See docs for more info: https://docs.flutter.dev/platform-integration/web/wasm
+
+Use --no-wasm-dry-run to disable these warnings.
