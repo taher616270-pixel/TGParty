@@ -37,43 +37,57 @@ jobs:
           temp.mkdir(parents=True)
 
           with zipfile.ZipFile(archive) as z:
-              entries = z.infolist()
-              for item in entries:
+              for item in z.infolist():
                   name = item.filename
                   p = pathlib.PurePosixPath(name)
                   if p.is_absolute() or ".." in p.parts or "\\\\" in name or "\\" in name:
                       raise SystemExit(f"Unsafe ZIP path: {name}")
               z.extractall(temp)
 
-          roots = []
-          for f in temp.rglob("feature.json"):
+          # Current archive layout: server/feature.json and app/ at ZIP root.
+          candidates = []
+          root_manifest = temp / "server" / "feature.json"
+          if root_manifest.is_file():
               try:
-                  data = json.loads(f.read_text(encoding="utf-8"))
-              except Exception:
-                  continue
-              if data.get("slug") == "animated_media":
-                  roots.append(f.parent)
+                  manifest = json.loads(root_manifest.read_text(encoding="utf-8"))
+                  if manifest.get("slug") == "animated_media":
+                      candidates.append(temp)
+              except Exception as exc:
+                  raise SystemExit(f"Invalid server/feature.json: {exc}")
 
-          if len(roots) != 1:
-              raise SystemExit(f"Expected exactly one animated_media root; found {len(roots)}")
+          # Also accept a nested feature directory layout when present.
+          if not candidates:
+              for manifest_path in temp.rglob("feature.json"):
+                  try:
+                      manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                  except Exception:
+                      continue
+                  candidate = manifest_path.parent
+                  if (manifest.get("slug") == "animated_media"
+                      and (candidate / "server").is_dir()
+                      and (candidate / "app").is_dir()):
+                      candidates.append(candidate)
 
-          root = roots[0]
+          if len(candidates) != 1:
+              raise SystemExit(
+                  f"Expected exactly one animated_media package root; found {len(candidates)}"
+              )
+
+          root = candidates[0]
           server = root / "server"
           app = root / "app"
-
-          if not server.is_dir():
-              raise SystemExit("ZIP is missing server/; nothing was changed.")
-          if not app.is_dir():
-              raise SystemExit("ZIP is missing app/; nothing was changed.")
+          if not server.is_dir() or not app.is_dir():
+              raise SystemExit("Package must contain both server/ and app/; nothing was changed.")
 
           target.mkdir(parents=True, exist_ok=True)
 
-          # Merge, never replace or delete existing files.
+          # Merge files only. Never delete or replace the destination tree.
           shutil.copytree(server, target, dirs_exist_ok=True)
           shutil.copytree(app, target / "app", dirs_exist_ok=True)
 
           server_files = sum(1 for p in server.rglob("*") if p.is_file())
           app_files = sum(1 for p in app.rglob("*") if p.is_file())
+          print(f"AnimatedMedia package root: {root}")
           print(f"Merged server files: {server_files}")
           print(f"Merged app files: {app_files}")
           print("Existing destination files were not deleted.")
