@@ -1,4 +1,4 @@
-COMMIT: 999de05c907c714517695a2bcec506d5d25f2636 | RESULT: SUCCESS
+COMMIT: 1e5b4a12cbec7631a3e86f438f78678e704fbb7f | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -159,11 +159,11 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.84M      0                              0100 713.8k 100 713.8k   0      0  2.84M      0                              0100 713.8k 100 713.8k   0      0  2.84M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.14M      0                              0100 713.8k 100 713.8k   0      0  2.14M      0                              0100 713.8k 100 713.8k   0      0  2.13M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0 844.4k      0                              0100 346.9k 100 346.9k   0      0 844.2k      0                              0100 346.9k 100 346.9k   0      0 844.1k      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0 939.5k      0                              0100 346.9k 100 346.9k   0      0 939.4k      0                              0100 346.9k 100 346.9k   0      0 939.3k      0                              0
 PUB_CACHE_DIR=/home/runner/.pub-cache
 UTD_SOURCE_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.0/lib/src/utdm_client.dart
 UTD_PATCHED_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.0/lib/src/utdm_client.dart references_replaced=3
@@ -171,137 +171,3 @@ UTD_SOURCE_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.1/l
 UTD_PATCHED_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.1/lib/src/utdm_client.dart references_replaced=3
 UTD_WEB_PATCH_OK=YES references_replaced=6
 Compiling lib/main.dart for the Web...                          
-Wasm dry run findings:
-Found incompatibilities with WebAssembly.
-
-package:flutter_secure_storage_web/flutter_secure_storage_web.dart 5:1 - dart:html unsupported (0)
-package:flutter_secure_storage_web/flutter_secure_storage_web.dart 6:1 - dart:js_util unsupported (15)
-package:get_thumbnail_video/video_thumbnail_web.dart 2:1 - dart:html unsupported (0)
-package:on_audio_query_web/on_audio_query_web.dart 20:1 - dart:html unsupported (0)
-package:platform_device_id_web/platform_device_id_web.dart 6:1 - dart:html unsupported (0)
-package:flutter_secure_storage_web/src/subtle.dart 21:1 - dart:html unsupported (0)
-package:flutter_secure_storage_web/src/subtle.dart 22:1 - dart:js_util unsupported (15)
-package:flutter_secure_storage_web/src/subtle.dart 26:1 - package:js/js.dart unsupported (14)
-package:on_audio_query_web/src/extensions/format_extension.dart 3:1 - dart:html unsupported (0)
-
-Consider addressing these issues to enable wasm builds. See docs for more info: https://docs.flutter.dev/platform-integration/web/wasm
-
-Use --no-wasm-dry-run to disable these warnings.
-Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons), but found (MaterialIcons). This usually means you are referring to font families in an IconData class but not including them in the assets section of your pubspec.yaml, are missing the package that would include them, or are missing "uses-material-design: true".
-Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 40580 bytes (97.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
-Compiling lib/main.dart for the Web...                             98.1s
-✓ Built build/web
-=== BUILD URL CHECK ===
-API_BASE_URL_FOUND=YES
-=== BOOT ENDPOINT: /api/colors/v2 ===
-HTTP/2 503 
-date: Mon, 07 Dec 2026 22:13:14 GMT
-content-type: text/html; charset=utf-8
-cf-cache-status: DYNAMIC
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=Dhrf3e9gIykUVXh8NiXLaFTpZkga9e3ISF4px9MaBYop%2Bo2g8HKLxtn3WG6zp4SNh8biKigcpRow2rkAgBP6M4B7zr51rfs6107ytuF4UeNTuPWQpUgCzN5mp%2BtrtjwAcaTqZtt6bmUJpQ%3D%3D"}]}
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-server: cloudflare
-cf-ray: a666df7d2f4a1f53-SEA
-alt-svc: h3=":443"; ma=86400
-
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="3">
-<title>Waking up…</title>
-<style>
-  html, body {
-    height: 100%;
-    margin: 0;
-    background: #000;
-    color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-  body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    text-align: center;
-  }
-  .dot {
-    position: relative;
-    width: 10px;
-    height: 10px;
-    border-radius: 9999px;
-    background: #0284c7;
-  }
-  .dot::after {
-    content: "";
-    position: absolute;
-    inset: -6px;
-    border-radius: 9999px;
-    background: #0284c7;
-    animation: pulse 1.6s ease-out infinite;
-  }
-  @keyframes pulse {
-    0% { transform: scale(0.6); opacity: 0.55; }
-    100% { transform: scale(2.8); opacity: 0; }
-  }
-  h1 {
-    font-size: 15px;
-    font-weight: 500;
-    margin: 0;
-  }
-  p {
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.48);
-    margin: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dot::after { animation: none; }
-  }
-</style>
-</head>
-<body>
-  <div class="card">
-    <div class="dot"></div>
-    <h1>Waking up your deployment</h1>
-    <p>This page will refresh automatically&hellip;</p>
-  </div>
-</body>
-</html>
-HTTP_STATUS_https://tgparty.ethiodeploy.app/api/colors/v2=503
-CURL_EXIT_colors_v2=0
-CORS_ALLOW_ORIGIN_colors_v2=MISSING
-=== BOOT ENDPOINT: /api/i18n/languages ===
-HTTP/2 200 
-date: Mon, 07 Dec 2026 22:13:16 GMT
-content-type: application/json
-access-control-allow-credentials: true
-access-control-allow-origin: https://tgparty-web.pages.dev
-cache-control: max-age=60, public
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-permissions-policy: camera=(), microphone=(), geolocation=()
-referrer-policy: strict-origin-when-cross-origin
-server: cloudflare
-strict-transport-security: max-age=31536000; includeSubDomains
-x-content-type-options: nosniff
-x-frame-options: SAMEORIGIN
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 59
-x-request-id: 30fd47c3-7fa3-4eee-9411-9a77ca94c1d6
-x-xss-protection: 1; mode=block
-cf-cache-status: DYNAMIC
-vary: accept-encoding
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=HoOd42eUbEu64gu%2B9sAVJNYTLJcWAAvlHMN%2BxnOiW%2F3Jj1IcgFYkCzhQBWrZrliwMHjI0u3CuE7ZpRQ2%2F7pjMKA1Sn9AZTn9DFb4kflGBI%2FkuOME5Ejo%2BflJPsV%2F0PAzGGt2bSrvTfd42w%3D%3D"}]}
-cf-ray: a666e05b68613956-SEA
-alt-svc: h3=":443"; ma=86400
-
-[{"code":"en","name":"English","native_name":"English","direction":"LTR","is_default":true,"bundle_version":25,"translated_percent":100},{"code":"ar","name":"Arabic","native_name":"\u0627\u0644\u0639\u0631\u0628\u064a\u0629","direction":"RTL","is_default":false,"bundle_version":36,"translated_percent":99.6}]
-HTTP_STATUS_https://tgparty.ethiodeploy.app/api/i18n/languages=200
-CURL_EXIT_i18n_languages=0
-CORS_ALLOW_ORIGIN_i18n_languages=PRESENT
