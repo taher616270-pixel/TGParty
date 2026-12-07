@@ -48,6 +48,14 @@ final class FeatureInstaller
             'reason' => 'the entrance switch moved to Gifts 1.2.153; the ensure step after the run puts the column back',
             'restore' => ['backup' => 'f_mall__user_settings_entrance_backup_20261107', 'value' => 0],
         ],
+        [
+            'slug' => 'chat',
+            'migration' => '2026_11_19_000100_remove_the_hide_chat_switch',
+            'table' => 'user_settings',
+            'column' => 'hide_chat',
+            'reason' => 'the chat switch is retired; the migration copies every non-default value before dropping the column',
+            'restore' => ['backup' => 'f_chat__hide_chat_backup', 'value' => 1],
+        ],
     ];
 
     /** @var list<array{slug:string,migration:string,table:string,column:string,reason:string,restore?:array{backup:string,value:int}}> */
