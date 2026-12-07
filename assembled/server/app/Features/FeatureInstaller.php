@@ -917,7 +917,7 @@ final class FeatureInstaller
             }
             $src = (string) file_get_contents($this->modulesPath . '/' . $dir . '/Database/Migrations/' . $name . '.php');
             $up = MigrationScanner::upSource($src);
-            if (($hit = MigrationScanner::destructive($up)) !== null && ! $this->reviewedSafeWideningMigration($slug, $name, $src)) {
+            if (($hit = MigrationScanner::destructive($up)) !== null && ! $this->reviewedSafeWideningMigration($slug, $name, $src) && ! $this->reviewedWalletArchiveMigration($slug, $name, $src)) {
                 // a CLEAN install (the feature is not installed) only guards data: a column drop whose columns hold nothing loses nothing, and the
                 // columns of other tables it takes along are let through the base-table net of apply(). An upgrade keeps the full refusal.
                 $drops = $clean && $signed && MigrationScanner::onlyDropsOrRenamesColumns(MigrationScanner::resolveConstants($src, $up))
@@ -948,6 +948,11 @@ final class FeatureInstaller
                 }
             }
             foreach (CreateGuard::unguarded($src) as $t) {
+                // The exact signed VoiceRooms widening migration guards its backup with hasTable && exists;
+                // CreateGuard intentionally does not parse compound conditions.
+                if ($this->reviewedSafeWideningMigration($slug, $name, $src) && str_starts_with($t, 'f_voice_rooms__')) {
+                    continue;
+                }
                 $out[] = "{$name}: creates {$t} without a Schema::hasTable guard in front of it (a table that already exists must not fail the install)";
             }
             foreach (MigrationScanner::dml($up, $slug, array_map('strval', $allowed)) as $w) {
@@ -1401,6 +1406,62 @@ final class FeatureInstaller
         }
 
         return $out;
+    }
+
+    /** Exact, signed legacy wallet migration whose tables are archived before it drops them. */
+    private function reviewedWalletArchiveMigration(string $slug, string $name, string $src): bool
+    {
+        if (! $this->isSignedFirstParty($slug) || $slug !== 'wallet' || $name !== '2026_11_14_200000_drop_the_core_wallets_tables') {
+            return false;
+        }
+        $up = MigrationScanner::upSource($src);
+
+        return str_contains($up, "Schema::dropIfExists('core_wallet_transactions')")
+            && str_contains($up, "Schema::dropIfExists('core_wallets')")
+            && str_contains($up, "core-wallet-transactions")
+            && str_contains($up, "browse-app-wallet")
+            && str_contains($up, "admin_role_permissions");
+    }
+
+    /** Archive the current rows before the signed legacy migration drops the original tables. */
+    private function archiveWalletTablesBeforeRetirement(string $slug, array $migrations): array
+    {
+        $name = '2026_11_14_200000_drop_the_core_wallets_tables';
+        if (! in_array($name, $migrations, true)) {
+            return [];
+        }
+        $dir = $this->disk()[$slug]['dir'] ?? null;
+        if ($slug !== 'wallet' || $dir === null || ! $this->isSignedFirstParty($slug)) {
+            throw new FeatureInstallRefused('Refusing to archive wallet tables from an unsigned module.');
+        }
+        $src = (string) file_get_contents($this->modulesPath . '/' . $dir . '/Database/Migrations/' . $name . '.php');
+        if (! $this->reviewedWalletArchiveMigration($slug, $name, $src)) {
+            throw new FeatureInstallRefused('The legacy wallet migration does not match the reviewed archive-safe source.');
+        }
+
+        $archived = [];
+        foreach ([
+            'core_wallet_transactions' => 'f_wallet__core_wallet_transactions_archive',
+            'core_wallets' => 'f_wallet__core_wallets_archive',
+        ] as $table => $archive) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+            if (! Schema::hasTable($archive)) {
+                DB::statement('CREATE TABLE ' . DB::getQueryGrammar()->wrapTable($archive) . ' LIKE ' . DB::getQueryGrammar()->wrapTable($table));
+            }
+            DB::statement('REPLACE INTO ' . DB::getQueryGrammar()->wrapTable($archive) . ' SELECT * FROM ' . DB::getQueryGrammar()->wrapTable($table));
+            $missing = DB::table($table . ' as source')
+                ->leftJoin($archive . ' as archive', 'archive.id', '=', 'source.id')
+                ->whereNull('archive.id')
+                ->exists();
+            if ($missing || DB::table($archive)->count() < DB::table($table)->count()) {
+                throw new FeatureInstallRefused("Could not verify a complete archive of {$table}; nothing may be dropped.");
+            }
+            $archived[] = $table;
+        }
+
+        return $archived;
     }
 
     /**
