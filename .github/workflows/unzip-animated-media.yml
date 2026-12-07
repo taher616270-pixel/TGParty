@@ -1,0 +1,79 @@
+name: Extract Animated Media feature
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - assembled/server/Modules/feature-animated-media-1.1.3.zip
+      - .github/workflows/unzip-animated-media.yml
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Safely extract AnimatedMedia into its module directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="assembled/server/Modules/feature-animated-media-1.1.3.zip"
+          TARGET="assembled/server/Modules/AnimatedMedia"
+
+          test -f "$ARCHIVE" || { echo "Archive not found: $ARCHIVE"; exit 1; }
+
+          python3 - <<'PY'
+          import json, pathlib, shutil, zipfile
+
+          archive = pathlib.Path("assembled/server/Modules/feature-animated-media-1.1.3.zip")
+          temp = pathlib.Path(".animated-media-extract")
+          if temp.exists():
+              shutil.rmtree(temp)
+          temp.mkdir()
+
+          with zipfile.ZipFile(archive) as z:
+              entries = z.infolist()
+              for item in entries:
+                  p = pathlib.PurePosixPath(item.filename)
+                  if p.is_absolute() or ".." in p.parts or "\\\\" in item.filename:
+                      raise SystemExit(f"Unsafe ZIP path: {item.filename}")
+              z.extractall(temp)
+
+          matches = []
+          for feature_file in temp.rglob("feature.json"):
+              try:
+                  data = json.loads(feature_file.read_text(encoding="utf-8"))
+              except Exception:
+                  continue
+              if data.get("slug") == "animated_media":
+                  matches.append(feature_file.parent)
+
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one animated_media feature root; found {len(matches)}")
+
+          source = matches[0]
+          target = pathlib.Path("assembled/server/Modules/AnimatedMedia")
+          target.mkdir(parents=True, exist_ok=True)
+          shutil.copytree(source, target, dirs_exist_ok=True)
+          print(f"Extracted {len(entries)} ZIP entries into {target}")
+          shutil.rmtree(temp)
+          PY
+
+      - name: Commit extracted files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assembled/server/Modules/AnimatedMedia
+          if git diff --cached --quiet; then
+            echo "No extracted-file changes to commit."
+            exit 0
+          fi
+          git commit -m "Extract AnimatedMedia feature package"
+          git push
