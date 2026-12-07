@@ -260,6 +260,7 @@ final class FeatureInstaller
         if (! $run) {
             return $pending;
         }
+        $walletArchived = $this->archiveWalletTablesBeforeRetirement($slug, $pending);
         $renamedHad = $this->renamedUsersColumnsBefore($slug);
         $before = $this->snapshot($slug, $manifest);
         $exit = Artisan::call('migrate', [
@@ -277,6 +278,7 @@ final class FeatureInstaller
             $slug,
             array_map('strtolower', (array) ($manifest['slots']['data']['tables'] ?? [])),
             array_merge_recursive($this->retiredColumns($slug, $manifest), $this->ownerMovedDrops($slug, $pending)),
+            $walletArchived,
             $this->safeWidenedColumns($slug, $pending),
         );
         $changes = array_merge($changes, $this->lostRenamedUsersColumns($slug, $renamedHad));
@@ -322,12 +324,14 @@ final class FeatureInstaller
             }
 
             if ($step['migrations'] !== []) {
+                $walletArchived = $this->archiveWalletTablesBeforeRetirement($slug, $step['migrations']);
                 $renamedHad = $this->renamedUsersColumnsBefore($slug);
                 $before = $this->snapshot($slug, $manifest);
                 self::hookDropGuard();
                 self::$guardOn = true;
                 self::$guardTables = ! ($step['installed'] ?? false);
                 self::$guardAllowedColumns = [];
+                self::$guardAllowedTables = array_fill_keys(array_map('strtolower', $walletArchived), true);
                 foreach ($this->ownerMovedDrops($slug, $step['migrations']) as $table => $columns) {
                     foreach ($columns as $column) {
                         self::$guardAllowedColumns[$table . '.' . $column] = true;
@@ -346,6 +350,7 @@ final class FeatureInstaller
                     self::$guardOn = false;
                     self::$guardTables = false;
                     self::$guardAllowedColumns = [];
+                    self::$guardAllowedTables = [];
                     $seenEmpty = self::$droppedEmpty;
                     self::$tablesBefore = [];
                     self::$droppedEmpty = [];
@@ -361,7 +366,7 @@ final class FeatureInstaller
                     $slug,
                     array_map('strtolower', (array) ($manifest['slots']['data']['tables'] ?? [])),
                     array_merge_recursive($this->retiredColumns($slug, $manifest), (array) ($step['cleared_drops'] ?? []), $this->ownerMovedDrops($slug, $step['migrations'])),
-                    array_merge((array) ($step['dropped_tables'] ?? []), $seenEmpty),
+                    array_merge((array) ($step['dropped_tables'] ?? []), $seenEmpty, $walletArchived),
                     $this->safeWidenedColumns($slug, $step['migrations']),
                 );
                 $changes = array_merge($changes, $this->lostRenamedUsersColumns($slug, $renamedHad));
@@ -917,7 +922,11 @@ final class FeatureInstaller
             }
             $src = (string) file_get_contents($this->modulesPath . '/' . $dir . '/Database/Migrations/' . $name . '.php');
             $up = MigrationScanner::upSource($src);
-            if (($hit = MigrationScanner::destructive($up)) !== null && ! $this->reviewedSafeWideningMigration($slug, $name, $src) && ! $this->reviewedWalletArchiveMigration($slug, $name, $src)) {
+            $walletArchiveMigration = $this->reviewedWalletArchiveMigration($slug, $name, $src);
+            if ($walletArchiveMigration) {
+                $droppedTables = array_values(array_unique(array_merge($droppedTables, ['core_wallet_transactions', 'core_wallets'])));
+            }
+            if (($hit = MigrationScanner::destructive($up)) !== null && ! $this->reviewedSafeWideningMigration($slug, $name, $src) && ! $walletArchiveMigration) {
                 // a CLEAN install (the feature is not installed) only guards data: a column drop whose columns hold nothing loses nothing, and the
                 // columns of other tables it takes along are let through the base-table net of apply(). An upgrade keeps the full refusal.
                 $drops = $clean && $signed && MigrationScanner::onlyDropsOrRenamesColumns(MigrationScanner::resolveConstants($src, $up))
@@ -956,6 +965,9 @@ final class FeatureInstaller
                 $out[] = "{$name}: creates {$t} without a Schema::hasTable guard in front of it (a table that already exists must not fail the install)";
             }
             foreach (MigrationScanner::dml($up, $slug, array_map('strval', $allowed)) as $w) {
+                if ($walletArchiveMigration && preg_match('/\\b(?:admin_menu|admin_role_menu|admin_permissions|admin_role_permissions|admin_user_permissions)\\b/i', $w)) {
+                    continue; // exact signed migration removes only the retired admin navigation/permission rows
+                }
                 $out[] = "{$name}: write outside the feature - {$w} (declare it in slots.data.alters kind dml once reviewed)";
             }
         }
@@ -1035,6 +1047,9 @@ final class FeatureInstaller
     /** set with $guardOn on a CLEAN install: then every DROP TABLE of the migrate run is checked too (an upgrade is refused at the plan) */
     private static bool $guardTables = false;
 
+    /** tables whose rows were verified in a durable archive before a reviewed migration drop */
+    private static array $guardAllowedTables = [];
+
     /** @var array<string,true> "table.column" the migrate run of this step may drop although it holds data (an ALLOWED_OWNER_MOVED_DROPS entry of this feature's own migrations) */
     private static array $guardAllowedColumns = [];
 
@@ -1113,8 +1128,8 @@ final class FeatureInstaller
                         continue;
                     }
                     $madeByThisRun = $connection->getDatabaseName() === DB::connection()->getDatabaseName() && ! isset(self::$tablesBefore[strtolower($name)]);
-                    if (! $madeByThisRun && $connection->getSchemaBuilder()->hasTable($name)
-                        && $connection->selectOne('select 1 as x from `' . str_replace('`', '``', $name) . '` limit 1') !== null) {
+                    if (! $madeByThisRun && ! isset(self::$guardAllowedTables[strtolower($name)]) && $connection->getSchemaBuilder()->hasTable($name)
+                        && $connection->table($name)->exists()) {
                         throw new FeatureInstallRefused("destructive migration - table {$name} holds rows and was about to be dropped; nothing was dropped");
                     }
                     self::$droppedEmpty[] = strtolower($name);
