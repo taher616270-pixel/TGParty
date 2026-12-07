@@ -8,6 +8,7 @@ on:
     paths:
       - assembled/server/Modules/feature-animated-media-1.1.3.zip
       - .github/workflows/unzip-animated-media.yml
+      - assembled/server/Modules/.unzip-animated-media.trigger
 
 permissions:
   contents: write
@@ -40,7 +41,7 @@ jobs:
               entries = z.infolist()
               for item in entries:
                   p = pathlib.PurePosixPath(item.filename)
-                  if p.is_absolute() or ".." in p.parts or "\\\\" in item.filename:
+                  if p.is_absolute() or ".." in p.parts or "\\\\" in item.filename or "\\" in item.filename:
                       raise SystemExit(f"Unsafe ZIP path: {item.filename}")
               z.extractall(temp)
 
@@ -70,7 +71,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- assembled/server/Modules/AnimatedMedia
+          rm -f assembled/server/Modules/.unzip-animated-media.trigger
+          git add -- assembled/server/Modules/AnimatedMedia assembled/server/Modules/.unzip-animated-media.trigger
           if git diff --cached --quiet; then
             echo "No extracted-file changes to commit."
             exit 0
