@@ -1431,11 +1431,13 @@ final class FeatureInstaller
         }
         $up = MigrationScanner::upSource($src);
 
+        // MENU_URIS and PERMISSIONS are class constants outside up(); inspect the full signed
+        // migration for those reviewed identifiers, while keeping the actual drops tied to up().
         return str_contains($up, "Schema::dropIfExists('core_wallet_transactions')")
             && str_contains($up, "Schema::dropIfExists('core_wallets')")
-            && str_contains($up, "core-wallet-transactions")
-            && str_contains($up, "browse-app-wallet")
-            && str_contains($up, "admin_role_permissions");
+            && str_contains($src, "core-wallet-transactions")
+            && str_contains($src, "browse-app-wallet")
+            && str_contains($src, "admin_role_permissions");
     }
 
     /** Archive the current rows before the signed legacy migration drops the original tables. */
