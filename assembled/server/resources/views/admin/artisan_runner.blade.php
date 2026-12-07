@@ -4,7 +4,7 @@
     </div>
     <div class="box-body">
         <p>{{ __('Enter a Laravel Artisan command. It runs on this application server, not on GitHub or your phone.') }}</p>
-        <form id="artisan-runner-form">
+        <form id="artisan-runner-form" data-endpoint="{{ route(config('admin.route.prefix') . '.artisan-runner.execute', [], false) }}">
             @csrf
             <div class="form-group">
                 <label for="artisan-command">{{ __('Command') }}</label>
@@ -27,6 +27,7 @@
     var button = document.getElementById('artisan-run');
     var output = document.getElementById('artisan-output');
     var token = form.querySelector('input[name="_token"]').value;
+    var endpoint = form.getAttribute('data-endpoint');
 
     form.addEventListener('submit', function (event) {
         event.preventDefault();
@@ -37,7 +38,7 @@
         body.set('_token', token);
         body.set('command', input.value.trim());
 
-        fetch(@json(admin_url('artisan-runner/execute')), {
+        fetch(endpoint, {
             method: 'POST',
             credentials: 'same-origin',
             headers: {
@@ -48,8 +49,17 @@
             },
             body: body.toString()
         }).then(function (response) {
-            return response.json().then(function (data) {
-                if (!response.ok && !data.output) throw new Error('HTTP ' + response.status);
+            return response.text().then(function (raw) {
+                var data;
+                try {
+                    data = JSON.parse(raw);
+                } catch (error) {
+                    var detail = raw.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 500);
+                    throw new Error('HTTP ' + response.status + ': ' + (detail || 'The server returned a non-JSON response.'));
+                }
+                if (!response.ok && !data.output) {
+                    throw new Error('HTTP ' + response.status + ': ' + (data.message || 'Request rejected.'));
+                }
                 return data;
             });
         }).then(function (data) {
