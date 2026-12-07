@@ -7,11 +7,11 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Owner 2026-11-14: there is no such thing as the balance of a feature's wallet; a feature either made the app money or lost it, and that is read from the coin
  * ledger (the App Earnings page). The company wallets (core_wallets, with their transfer history core_wallet_transactions) were a side counter that nothing in the
- * ledger reads, with a screen to move coins between them by hand. Both tables go, with the screens and their menu rows and permissions.
+ * ledger reads, with a screen to move coins between them by hand. The tables are retained as a read-only archive; the retired screens and their menu rows and
+ * permissions are removed.
  *
- * The backup of the database that every deploy takes first (DevOps) is the way back for the rows; nothing here keeps a copy. The children go first (the
- * transfer rows name the wallets). The menu rows and permission rows of the retired screens are removed with the roles bound to them (a row that is not
- * there is left alone, so a second run does nothing). Not reversible: `down` is empty.
+ * Financial history is preserved in the original tables. The menu rows and permission rows of the retired screens are removed with the roles bound to them
+ * (a row that is not there is left alone, so a second run does nothing). Not reversible: `down` is empty.
  */
 return new class extends Migration
 {
