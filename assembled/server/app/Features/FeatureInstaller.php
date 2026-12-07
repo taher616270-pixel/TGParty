@@ -1474,8 +1474,8 @@ final class FeatureInstaller
         }
         $oldDef = strtolower($old[2]);
         if (strtolower($table) === 'live_times' && $column === 'hours') {
-            return preg_match('/^decimal\(10,2\)\b/', $oldDef) === 1
-                && preg_match('/^decimal\(12,5\)\b/', $newLine) === 1;
+            return preg_match('/^decimal\(10,2\)(?:\s|$)/', $oldDef) === 1
+                && preg_match('/^decimal\(12,5\)(?:\s|$)/', $newLine) === 1;
         }
 
         return in_array(strtolower($table), ['rooms', 'room_private_messages'], true)
