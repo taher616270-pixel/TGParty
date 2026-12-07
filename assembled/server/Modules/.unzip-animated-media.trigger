@@ -1,1 +1,1 @@
-Run safe AnimatedMedia extraction.
+Run corrected AnimatedMedia extraction.
