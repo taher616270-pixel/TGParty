@@ -7,11 +7,11 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Owner 2026-11-14: there is no such thing as the balance of a feature's wallet; a feature either made the app money or lost it, and that is read from the coin
  * ledger (the App Earnings page). The company wallets (core_wallets, with their transfer history core_wallet_transactions) were a side counter that nothing in the
- * ledger reads, with a screen to move coins between them by hand. The tables are retained as a read-only archive; the retired screens and their menu rows and
- * permissions are removed.
+ * ledger reads, with a screen to move coins between them by hand. Both tables go, with the screens and their menu rows and permissions.
  *
- * Financial history is preserved in the original tables. The menu rows and permission rows of the retired screens are removed with the roles bound to them
- * (a row that is not there is left alone, so a second run does nothing). Not reversible: `down` is empty.
+ * The backup of the database that every deploy takes first (DevOps) is the way back for the rows; nothing here keeps a copy. The children go first (the
+ * transfer rows name the wallets). The menu rows and permission rows of the retired screens are removed with the roles bound to them (a row that is not
+ * there is left alone, so a second run does nothing). Not reversible: `down` is empty.
  */
 return new class extends Migration
 {
@@ -23,8 +23,8 @@ return new class extends Migration
 
     public function up(): void
     {
-        // Keep the legacy wallet tables and every row as a read-only archive. Removing the retired UI
-        // must not erase financial history; a future, separately reviewed archival migration can handle it.
+        Schema::dropIfExists('core_wallet_transactions');
+        Schema::dropIfExists('core_wallets');
 
         if (Schema::hasTable('admin_menu')) {
             $ids = DB::table('admin_menu')->whereIn('uri', self::MENU_URIS)->pluck('id');
