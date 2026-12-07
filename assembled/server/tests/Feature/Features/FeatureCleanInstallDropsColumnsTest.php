@@ -573,4 +573,34 @@ final class FeatureCleanInstallDropsColumnsTest extends TestCase
         $this->assertSame([], CreateGuard::unguarded($guarded));
         $this->assertSame(['f_x__t'], CreateGuard::unguarded($bare));
     }
+
+    public function test_backup_creation_guard_accepts_a_compound_missing_table_condition(): void
+    {
+        $source = "<?php return new class { public function up(): void { if (! Schema::hasTable('backup') && DB::table('source')->exists()) { Schema::create('backup', function (Blueprint \\$table) {}); } } };";
+
+        $this->assertSame([], CreateGuard::unguarded($source));
+        $unguarded = str_replace("! Schema::hasTable('backup') &&", "! Schema::hasTable('other') &&", $source);
+        $this->assertSame(['backup'], CreateGuard::unguarded($unguarded));
+    }
+
+    public function test_only_the_two_signed_clean_voice_rooms_widenings_are_allowlisted(): void
+    {
+        $method = new \ReflectionMethod(FeatureInstaller::class, 'reviewedVoiceRoomsWidening');
+        $manifest = ['slots' => ['data' => ['tables' => [
+            'rooms',
+            'room_private_messages',
+            'live_times',
+            'f_voice_rooms__room_amounts_backup_20261116',
+            'f_voice_rooms__private_message_price_backup_20261116',
+        ]]]];
+
+        $this->assertTrue($method->invoke(null, 'voice_rooms', '2026_11_16_130000_widen_room_amounts_to_bigint', $manifest, true, true));
+        $this->assertTrue($method->invoke(null, 'voice_rooms', '2026_11_16_140000_live_times_hours_hold_five_decimals', $manifest, true, true));
+        $this->assertFalse($method->invoke(null, 'voice_rooms', '2026_11_16_130000_widen_room_amounts_to_bigint', $manifest, false, true));
+        $this->assertFalse($method->invoke(null, 'voice_rooms', '2026_11_16_130000_widen_room_amounts_to_bigint', $manifest, true, false));
+        $this->assertFalse($method->invoke(null, 'wallet', '2026_11_16_130000_widen_room_amounts_to_bigint', $manifest, true, true));
+        $this->assertFalse($method->invoke(null, 'voice_rooms', 'unknown_migration', $manifest, true, true));
+    }
+
+
 }

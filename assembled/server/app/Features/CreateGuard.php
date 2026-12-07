@@ -64,11 +64,33 @@ final class CreateGuard
         if (preg_match('/if\s*\(\s*(?:!\s*' . $has . '|' . $has . '\s*===?\s*false)\s*\)\s*$/', substr($up, 0, $createAt))) {
             return true;
         }
-        // block form: the create sits between the braces of the guard
-        $re = '/if\s*\(\s*(?:!\s*' . $has . '|' . $has . '\s*===?\s*false)\s*\)\s*\{/';
+        // block form: the create sits inside a missing-table guard. A safe additional
+        // conjunct (for example, source rows exist before making a backup) must not
+        // make the first, decisive !hasTable condition invisible to this scan.
+        $re = '/if\\s*\\(\\s*(?:!\\s*' . $has . '|' . $has . '\\s*===?\\s*false)(?=\\s*(?:&&|\\)))/';
         if (preg_match_all($re, $up, $m, PREG_OFFSET_CAPTURE)) {
             foreach ($m[0] as [$text, $at]) {
-                $open = $at + strlen($text) - 1;
+                $conditionOpen = strpos($up, '(', $at);
+                $depth = 0;
+                $conditionClose = null;
+                for ($i = $conditionOpen, $n = strlen($up); $i < $n; $i++) {
+                    if ($up[$i] === '(') {
+                        $depth++;
+                    } elseif ($up[$i] === ')' && --$depth === 0) {
+                        $conditionClose = $i;
+                        break;
+                    }
+                }
+                if ($conditionClose === null) {
+                    continue;
+                }
+                $open = $conditionClose + 1;
+                while (isset($up[$open]) && ctype_space($up[$open])) {
+                    $open++;
+                }
+                if (($up[$open] ?? '') !== '{') {
+                    continue;
+                }
                 $depth = 0;
                 for ($i = $open, $n = strlen($up); $i < $n; $i++) {
                     if ($up[$i] === '{') {
