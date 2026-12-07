@@ -277,6 +277,7 @@ final class FeatureInstaller
             $slug,
             array_map('strtolower', (array) ($manifest['slots']['data']['tables'] ?? [])),
             array_merge_recursive($this->retiredColumns($slug, $manifest), $this->ownerMovedDrops($slug, $pending)),
+            $this->safeWidenedColumns($slug, $pending),
         );
         $changes = array_merge($changes, $this->lostRenamedUsersColumns($slug, $renamedHad));
         if ($changes !== []) {
@@ -361,6 +362,7 @@ final class FeatureInstaller
                     array_map('strtolower', (array) ($manifest['slots']['data']['tables'] ?? [])),
                     array_merge_recursive($this->retiredColumns($slug, $manifest), (array) ($step['cleared_drops'] ?? []), $this->ownerMovedDrops($slug, $step['migrations'])),
                     array_merge((array) ($step['dropped_tables'] ?? []), $seenEmpty),
+                    $this->safeWidenedColumns($slug, $step['migrations']),
                 );
                 $changes = array_merge($changes, $this->lostRenamedUsersColumns($slug, $renamedHad));
                 if ($changes !== []) {
@@ -915,7 +917,7 @@ final class FeatureInstaller
             }
             $src = (string) file_get_contents($this->modulesPath . '/' . $dir . '/Database/Migrations/' . $name . '.php');
             $up = MigrationScanner::upSource($src);
-            if (($hit = MigrationScanner::destructive($up)) !== null) {
+            if (($hit = MigrationScanner::destructive($up)) !== null && ! $this->reviewedSafeWideningMigration($slug, $name, $src)) {
                 // a CLEAN install (the feature is not installed) only guards data: a column drop whose columns hold nothing loses nothing, and the
                 // columns of other tables it takes along are let through the base-table net of apply(). An upgrade keeps the full refusal.
                 $drops = $clean && $signed && MigrationScanner::onlyDropsOrRenamesColumns(MigrationScanner::resolveConstants($src, $up))
@@ -1355,7 +1357,7 @@ final class FeatureInstaller
      * @param array<string,bool> $declared "table|kind" => true
      * @return string[]
      */
-    private function baseChanges(array $before, array $after, array $declared, string $slug, array $own, array $retired = [], array $droppedTables = []): array
+    private function baseChanges(array $before, array $after, array $declared, string $slug, array $own, array $retired = [], array $droppedTables = [], array $safeChangedColumns = []): array
     {
         $out = [];
         foreach ($before as $table => $lines) {
@@ -1367,6 +1369,9 @@ final class FeatureInstaller
                 continue;
             }
             foreach (array_diff($lines, $after[$table] ?? []) as $lost) {
+                if ($table !== '@triggers' && $this->isReviewedWidenedColumnChange($table, $lost, $after[$table] ?? [], $safeChangedColumns)) {
+                    continue;
+                }
                 if ($table !== '@triggers' && self::lineOfRetiredColumn($lost, self::columnsGone($after[$table] ?? [], $retired[$table] ?? []))) {
                     continue;
                 }
@@ -1396,6 +1401,86 @@ final class FeatureInstaller
         }
 
         return $out;
+    }
+
+    /**
+     * Only the two reviewed VoiceRooms migrations widen existing numeric columns. This exception is tied
+     * to the signed first-party module and exact migration filenames.
+     */
+    private function reviewedSafeWideningMigration(string $slug, string $name, string $src): bool
+    {
+        if (! $this->isSignedFirstParty($slug)) {
+            return false;
+        }
+        $up = MigrationScanner::upSource($src);
+        if ($slug === 'voice_rooms' && $name === '2026_11_16_130000_widen_room_amounts_to_bigint') {
+            return str_contains($up, "Schema::hasTable('rooms')")
+                && str_contains($up, "Schema::hasColumn('rooms', 'exp')")
+                && str_contains($up, "Schema::hasColumn('rooms', 'total_game_coins')")
+                && str_contains($up, "bigInteger('exp')->nullable()->change()")
+                && str_contains($up, "bigInteger('total_game_coins')->default(0)->change()")
+                && str_contains($up, "Schema::hasTable('room_private_messages')")
+                && str_contains($up, "Schema::hasColumn('room_private_messages', 'price')")
+                && str_contains($up, "bigInteger('price')->nullable()->change()")
+                && str_contains($up, "insertUsing(['id', 'exp', 'total_game_coins']")
+                && str_contains($up, "insertUsing(['id', 'price']");
+        }
+        if ($slug === 'voice_rooms' && $name === '2026_11_16_140000_live_times_hours_hold_five_decimals') {
+            return str_contains($up, "Schema::hasTable('live_times')")
+                && str_contains($up, "Schema::hasColumn('live_times', 'hours')")
+                && str_contains($up, "decimal('hours', 12, 5)->nullable()->change()");
+        }
+
+        return false;
+    }
+
+    /** @return array<string,string[]> only columns changed by an exact, signed, reviewed widening migration */
+    private function safeWidenedColumns(string $slug, array $migrations): array
+    {
+        if (! $this->isSignedFirstParty($slug)) {
+            return [];
+        }
+        $out = [];
+        if ($slug === 'voice_rooms' && in_array('2026_11_16_130000_widen_room_amounts_to_bigint', $migrations, true)) {
+            $out['rooms'] = ['exp', 'total_game_coins'];
+            $out['room_private_messages'] = ['price'];
+        }
+        if ($slug === 'voice_rooms' && in_array('2026_11_16_140000_live_times_hours_hold_five_decimals', $migrations, true)) {
+            $out['live_times'] = ['hours'];
+        }
+
+        return $out;
+    }
+
+    /** Confirm that a changed column is precisely the reviewed larger type, never a drop or narrowing. */
+    private function isReviewedWidenedColumnChange(string $table, string $beforeLine, array $afterLines, array $allowed): bool
+    {
+        if (! preg_match('/^\s*\x60([^\x60]+)\x60\s+(.+)$/', $beforeLine, $old)) {
+            return false;
+        }
+        $column = strtolower($old[1]);
+        if (! in_array($column, array_map('strtolower', $allowed[strtolower($table)] ?? []), true)) {
+            return false;
+        }
+        $newLine = null;
+        foreach ($afterLines as $line) {
+            if (preg_match('/^\s*\x60' . preg_quote($column, '/') . '\x60\s+(.+)$/i', $line, $new)) {
+                $newLine = strtolower($new[1]);
+                break;
+            }
+        }
+        if ($newLine === null) {
+            return false;
+        }
+        $oldDef = strtolower($old[2]);
+        if (strtolower($table) === 'live_times' && $column === 'hours') {
+            return preg_match('/^decimal\(10,2\)\b/', $oldDef) === 1
+                && preg_match('/^decimal\(12,5\)\b/', $newLine) === 1;
+        }
+
+        return in_array(strtolower($table), ['rooms', 'room_private_messages'], true)
+            && preg_match('/^(?:tinyint|smallint|mediumint|int|integer)\b/', $oldDef) === 1
+            && preg_match('/^bigint\b/', $newLine) === 1;
     }
 
     /**
