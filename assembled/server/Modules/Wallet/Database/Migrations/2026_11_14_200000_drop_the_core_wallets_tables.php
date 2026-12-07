@@ -23,8 +23,8 @@ return new class extends Migration
 
     public function up(): void
     {
-        Schema::dropIfExists('core_wallet_transactions');
-        Schema::dropIfExists('core_wallets');
+        // Keep the legacy wallet tables and every row as a read-only archive. Removing the retired UI
+        // must not erase financial history; a future, separately reviewed archival migration can handle it.
 
         if (Schema::hasTable('admin_menu')) {
             $ids = DB::table('admin_menu')->whereIn('uri', self::MENU_URIS)->pluck('id');
