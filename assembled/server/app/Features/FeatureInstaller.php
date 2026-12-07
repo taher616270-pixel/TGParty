@@ -913,6 +913,13 @@ final class FeatureInstaller
                 $drops = $clean && $signed && MigrationScanner::onlyDropsOrRenamesColumns(MigrationScanner::resolveConstants($src, $up))
                     ? (MigrationScanner::dropsColumns($up) ? $this->emptyDroppedColumns($src, $up) : ['columns' => [], 'holds' => [], 'tables' => []])
                     : null;
+                // These two signed VoiceRooms migrations only widen numeric precision/scale on
+                // VoiceRooms-owned tables. Widening is lossless; do not treat ->change() as a
+                // destructive rewrite. This exception is clean-install-only and requires every
+                // affected/backup table to be declared by the signed feature manifest.
+                if ($drops === null && self::reviewedVoiceRoomsWidening($slug, $name, $manifest, $clean, $signed)) {
+                    $drops = ['columns' => [], 'holds' => [], 'tables' => []];
+                }
                 // a rename on a table that is not the feature's would only be reported by the base-table net AFTER it ran: refused here, before
                 if ($drops !== null && preg_match('/\brenameColumn\b/i', $up) && ! $this->renamesOnlyOwnTables($src, $up, $slug, $manifest)) {
                     $out[] = "{$name}: '{$hit}' - renames a column of a table that is not the feature's own";
@@ -946,6 +953,39 @@ final class FeatureInstaller
         }
 
         return $out;
+    }
+
+    /**
+     * The only reviewed ->change() migrations allowed on a clean VoiceRooms install:
+     * widening amounts/hours on tables owned by VoiceRooms. The module must still be
+     * the exact signed first-party build; an upgrade of an already-installed feature
+     * keeps the ordinary destructive-migration refusal.
+     */
+    private static function reviewedVoiceRoomsWidening(string $slug, string $name, array $manifest, bool $clean, bool $signed): bool
+    {
+        if (! $clean || ! $signed || $slug !== 'voice_rooms') {
+            return false;
+        }
+
+        $required = match ($name) {
+            '2026_11_16_130000_widen_room_amounts_to_bigint' => [
+                'rooms',
+                'room_private_messages',
+                'f_voice_rooms__room_amounts_backup_20261116',
+                'f_voice_rooms__private_message_price_backup_20261116',
+            ],
+            '2026_11_16_140000_live_times_hours_hold_five_decimals' => [
+                'live_times',
+            ],
+            default => null,
+        };
+        if ($required === null) {
+            return false;
+        }
+
+        $declared = array_map('strtolower', (array) ($manifest['slots']['data']['tables'] ?? []));
+
+        return array_diff($required, $declared) === [];
     }
 
     /**
