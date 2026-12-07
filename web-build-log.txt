@@ -1,4 +1,4 @@
-COMMIT: 016c2cf118c98391662d46e115647652106a4556 | RESULT: FAILED
+COMMIT: 9de1a1ba7c2bbaa364ff14c9058c3247208a29dc | RESULT: FAILED
 Recreating project ....
   .idea/libraries/Dart_SDK.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
@@ -159,11 +159,11 @@ Try `flutter pub outdated` for more information.
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  2.67M      0                              0100 713.8k 100 713.8k   0      0  2.67M      0                              0100 713.8k 100 713.8k   0      0  2.67M      0                              0
+  0      0   0      0   0      0      0      0                              0100 713.8k 100 713.8k   0      0  3.89M      0                              0100 713.8k 100 713.8k   0      0  3.89M      0                              0100 713.8k 100 713.8k   0      0  3.89M      0                              0
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  2.00M      0                              0100 346.9k 100 346.9k   0      0  2.00M      0                              0100 346.9k 100 346.9k   0      0  2.00M      0                              0
+  0      0   0      0   0      0      0      0                              0100 346.9k 100 346.9k   0      0  1.92M      0                              0100 346.9k 100 346.9k   0      0  1.91M      0                              0100 346.9k 100 346.9k   0      0  1.91M      0                              0
 PUB_CACHE_DIR=/home/runner/.pub-cache
 UTD_SOURCE_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.0/lib/src/utdm_client.dart
 UTD_PATCHED_FILE=/home/runner/.pub-cache/hosted/pub.dev/utd_media_client-2.14.0/lib/src/utdm_client.dart references_replaced=3
