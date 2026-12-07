@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:general/src/core/app_settings/remote_app_config.dart';
 import 'package:general/src/core/base/place_actions.dart';
-import 'package:general/src/core/services/auth_service.dart';
 import 'package:general/src/core/services/connectivity_service.dart';
 import 'package:general/src/core/network/swallowed.dart';
 
@@ -50,19 +49,19 @@ abstract final class SettingsFetcher {
     // Settings are optional for the first paint. Bound the request and
     // consume every failure so a missing settings table / offline API cannot
     // leave an unhandled async error or hold the UI on a loader.
-    if (AuthService().isAuthenticated) {
-      unawaited(PlaceActions.run('app.settings', {'op': 'fetch'})
-          .timeout(const Duration(seconds: 12))
-          .then((outcome) {
-            if (!outcome.ok) {
-              debugPrint('[SettingsFetcher] settings unavailable: ${outcome.error ?? 'no response'}');
-            }
-          }).catchError((Object error, StackTrace stack) {
-            debugPrint('[SettingsFetcher] settings request failed: $error');
-          }));
-    } else {
-      debugPrint('[SettingsFetcher] waiting for the authenticated session token');
-    }
+    // RealtimeLinks.start() is called for an authenticated session. Do not
+    // silently suppress this request based on a second, potentially stale
+    // synchronous auth-cache read: the Dio interceptor attaches the current
+    // bearer token and handles a genuinely missing/expired session (401).
+    unawaited(PlaceActions.run('app.settings', {'op': 'fetch'})
+        .timeout(const Duration(seconds: 12))
+        .then((outcome) {
+          if (!outcome.ok) {
+            debugPrint('[SettingsFetcher] settings unavailable: ${outcome.error ?? 'no response'}');
+          }
+        }).catchError((Object error, StackTrace stack) {
+          debugPrint('[SettingsFetcher] settings request failed: $error');
+        }));
     if (RemoteAppConfig.settingsAnswered) return;
     final last = _attempt >= maxAttempts;
     var wait = firstDelay * (1 << _attempt);
