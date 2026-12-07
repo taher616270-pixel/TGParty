@@ -585,7 +585,7 @@ final class FeatureCleanInstallDropsColumnsTest extends TestCase
 
     public function test_only_the_two_signed_clean_voice_rooms_widenings_are_allowlisted(): void
     {
-        $method = new \\ReflectionMethod(FeatureInstaller::class, 'reviewedVoiceRoomsWidening');
+        $method = new \ReflectionMethod(FeatureInstaller::class, 'reviewedVoiceRoomsWidening');
         $manifest = ['slots' => ['data' => ['tables' => [
             'rooms',
             'room_private_messages',
